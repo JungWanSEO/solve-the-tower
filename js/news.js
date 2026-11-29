@@ -4,6 +4,7 @@
 //   - 새 버전을 처음 열었을 때 한 번 저절로 뜹니다. 본 버전은 저장 기록의 newsSeen 에 적습니다.
 import { $ } from './ui.js';
 import { t } from './i18n.js';
+import { play } from './sound.js';
 
 export function createNews({ data, persist }) {
   let list = [];
@@ -46,6 +47,7 @@ export function createNews({ data, persist }) {
         ul.appendChild(li);
       }
       head.addEventListener('click', () => {
+        play('fold');
         if (opened.has(entry.version)) opened.delete(entry.version);
         else opened.add(entry.version);
         const now = opened.has(entry.version);

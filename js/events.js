@@ -68,7 +68,7 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
   function takeKey(kind) {
     const run = getRun();
     run.keys = { ...(run.keys || {}), [kind]: true };
-    play('right');
+    play('relic');
     toast(t('key.gotOne', { name: t(`key.${kind}.name`) }), icon('key'));
     persist();
   }
@@ -93,7 +93,7 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
         option(relicName(offer), relicText(offer), false, () => {
           takeRelic(offer);
           result = offer;
-          play('right');
+          play('relic');
           persist();
           redraw();
         }, `r-${offer}`, t(`relic.rarity.${RELICS[offer].rarity}`));
@@ -361,7 +361,7 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
           option(relicName(id), relicText(id), false, () => {
             takeRelic(id);
             taken = id;
-            play('right');
+            play('relic');
             persist();
             redraw();
           }, `r-${id}`, t(`relic.rarity.${RELICS[id].rarity}`));
@@ -395,7 +395,7 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
             if (run.gold < price) return;
             run.gold -= price;
             takeRelic(id);
-            play('right');
+            play('relic');
             toast(`${relicName(id)} · ${t('relic.got')}`, icon(`r-${id}`));
             persist();
             redraw();
@@ -407,7 +407,7 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
             if (run.gold < price) return;
             run.gold -= price;
             UPGRADES[id](run);
-            play('right');
+            play('coin');
             gained(`up.${id}`, id);
             redraw();
           }, id, `${price}G`);
@@ -446,6 +446,7 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
         showTip('rest');
         option(t('ev.restSleep'), t('ev.restSleepSub', { n: heal }), false, () => {
           run.hp = Math.min(run.maxHp, run.hp + heal);
+          play('heal');
           slept = true;
           node.used = true;
           persist();
@@ -709,7 +710,7 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
               if (run.gold < M.peddler) return;
               run.gold -= M.peddler;
               takeRelic(id);
-              play('right');
+              play('relic');
               settle(() => t('mystery.peddler.ok', { n: M.peddler }), id);
             }, `r-${id}`, `${M.peddler}G`);
             markPick(id);
@@ -731,7 +732,7 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
               const got = left[Math.floor(Math.random() * left.length)];
               loseRelic(run, id);
               takeRelic(got);
-              play('right');
+              play('relic');
               settle(() => t('mystery.locker.ok', { old: relicName(id) }), got);
             }, `r-${id}`, t(`relic.rarity.${RELICS[id].rarity}`));
             markPick(id);
@@ -748,12 +749,14 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
           option(t('mystery.bench.heal'), t('mystery.bench.healSub', { n: M.benchHeal }), false, () => {
             const before = run.hp;
             run.hp = Math.min(run.maxHp, run.hp + M.benchHeal);
+            play('heal');
             const n = run.hp - before;
             settle(() => t('mystery.bench.healOk', { n }));
           }, 'heal');
           option(t('mystery.bench.max'), t('mystery.bench.maxSub', { n: M.benchMax }), false, () => {
             run.maxHp += M.benchMax;
             run.hp += M.benchMax;
+            play('heal');
             settle(() => t('mystery.bench.maxOk', { n: M.benchMax }));
           }, 'maxhp');
         });
@@ -784,6 +787,7 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
         run.weakNote = M.weakNote; // 다음 전투에서 씁니다 (js/battle.js)
         n = M.weakNote;
       }
+      if (typeof node.mysteryN !== 'number') play({ spring: 'heal', purse: 'coin', fog: 'hurt', thief: 'hurt', note: 'right', weaknote: 'right' }[kind] || 'tap'); // 처음 일어날 때만 소리
       node.mysteryN = n;
       persist();
       open(() => {

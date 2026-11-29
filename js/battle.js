@@ -60,6 +60,12 @@ export function createBattle({ stage, getRun, record, tutorial, onChange, master
   const ultAdd = () => flat() + (R('workbook') ? RC.workbook.ult : 0) + ((B.rel && B.rel.ultUp) || 0);
   const ultDmg = () => myUlt().dmg * (myUlt().hits || 1) + ultAdd();
   // 틀렸을 때 연속 정답을 끊습니다. 모서리 접은 교과서(다시 시작한 아이 전용)가 있으면 전투마다 정해진 횟수는 지켜 줍니다.
+  // 연속 정답 +1. 이번에 필살기 게이지가 다 찼으면 알리는 소리를 냅니다.
+  function gainCombo() {
+    const before = B.combo;
+    B.combo = Math.min(ultNeed(), B.combo + 1);
+    if (before < ultNeed() && B.combo >= ultNeed()) play('charge');
+  }
   function breakCombo() {
     // 다 찬 필살기는 쓸 때까지 남습니다. 틀려도 비우지 않습니다. (덜 찬 게이지만 "연속 정답"이라 틀리면 비워집니다)
     if (B.combo >= ultNeed()) return;
@@ -549,7 +555,7 @@ export function createBattle({ stage, getRun, record, tutorial, onChange, master
 
   // 연속기의 물음 하나를 맞혔을 때: 피해를 주고, 남은 물음이 있으면 이어 갑니다.
   function chainHit(dmg) {
-    play('hit');
+    play(B.cur && B.cur.type === B.weak ? 'weak' : 'hit');
     B.foeHp -= dmg;
     render();
     if (B.foeHp <= 0) {
@@ -608,7 +614,7 @@ export function createBattle({ stage, getRun, record, tutorial, onChange, master
     if (B.cur.action === 'defend') {
       if (ok) {
         // 완벽 방어: 피해 0, 반격, 연속 정답 +1
-        B.combo = Math.min(ultNeed(), B.combo + 1);
+        gainCombo();
         if (isHero(run, 'grit')) B.rel.guardUp = true; // 끈기 대장: 다음 정답이 세집니다
         if (R('kneepad') && run.hp < run.maxHp) { // 무릎 보호대: 막아 내면 조금 회복
           run.hp = Math.min(run.maxHp, run.hp + RC.kneepad);
@@ -635,7 +641,7 @@ export function createBattle({ stage, getRun, record, tutorial, onChange, master
         const last = B.chain.index + 1 === B.chain.data.steps.length;
         const weak = B.cur.type === B.weak;
         const dmg = Math.round(chainDmg(B.chain.index) * (weak ? weakMul() : 1)) + hitBonus();
-        B.combo = Math.min(ultNeed(), B.combo + 1);
+        gainCombo();
         say(last ? 'msg.chainDone' : 'msg.chainNext', { d: dmg });
         render();
         stage.heroAttack(`-${dmg}`, weak || last, live(() => chainHit(dmg)), weak ? t('ui.weakHit') : '');
@@ -654,7 +660,7 @@ export function createBattle({ stage, getRun, record, tutorial, onChange, master
       const weak = B.cur.type === B.weak;
       const base = B.cur.action === 'skill' ? skillDmg() : basicDmg();
       const dmg = Math.round(base * (weak ? weakMul() : 1)) + hitBonus();
-      B.combo = Math.min(ultNeed(), B.combo + 1);
+      gainCombo();
       say(weak ? 'msg.correctWeak' : 'msg.correct', { d: dmg });
       render();
       stage.heroAttack(`-${dmg}`, weak, live(() => afterHit(dmg)), weak ? t('ui.weakHit') : '');
@@ -668,7 +674,7 @@ export function createBattle({ stage, getRun, record, tutorial, onChange, master
   }
 
   function afterHit(dmg) {
-    play('hit');
+    play(B.cur && B.cur.type === B.weak && B.picked === B.cur.correct ? 'weak' : 'hit'); // 약점을 찔렀을 때는 더 날카로운 소리
     B.foeHp -= dmg;
     render();
     if (B.foeHp <= 0) {
