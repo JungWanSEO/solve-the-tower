@@ -1,5 +1,35 @@
 [
   {
+    "version": "0.5.1",
+    "date": "2026-11-29",
+    "items": {
+      "ja": [
+        "範囲えらびに「すべてはずす」ボタンができました。やりたいタイプだけを選びやすくなります",
+        "たまった必殺技は、問題を間違えても使うまで残ります",
+        "休けい・宝箱・?マスの問題でも、正解したときに解き方が見られます",
+        "タブレットや折りたたみスマホの広い画面では、左右2列で表示されます",
+        "アップデートのお知らせは、バージョンごとに開いたり閉じたりできます",
+        "戦闘の絵が切れたり、ボタンが画面の下にはみ出したりする問題を直しました"
+      ],
+      "ko": [
+        "범위 고르기에 \"모두 해제\" 버튼이 생겼습니다. 하고 싶은 유형만 고르기 쉬워집니다",
+        "다 채운 필살기는 문제를 틀려도 쓸 때까지 남습니다",
+        "휴식·보물·? 칸의 문제도 맞혔을 때 풀이를 볼 수 있습니다",
+        "태블릿과 접는 폰의 넓은 화면에서는 좌우 두 칸으로 보입니다",
+        "업데이트 소식을 버전별로 접고 펼 수 있습니다",
+        "전투 그림이 잘리거나 버튼이 화면 아래로 밀리던 문제를 고쳤습니다"
+      ],
+      "en": [
+        "The range screen has a new \"Clear all\" button, so picking just a few types is easier",
+        "A full special now stays until you use it, even if you miss a question",
+        "Rest, treasure and ? questions now show the solution when you answer right, too",
+        "On tablets and unfolded phones the game uses a two-column layout",
+        "Update news can be folded and unfolded by version",
+        "Fixed the battle picture being cut off and buttons slipping below the screen"
+      ]
+    }
+  },
+  {
     "version": "0.5.0",
     "date": "2026-11-26",
     "items": {

@@ -41,6 +41,7 @@ export function createBattle({ stage, getRun, record, tutorial, onChange, master
     shownFoeHp: null,
   };
 
+  let refit = 0; // 화면을 다시 맞추는 예약의 번호 (새로 그릴 때마다 앞의 예약은 버립니다)
   const typeName = typeLabel;
 
   // ---- 유물 (js/relics.js) ----
@@ -59,6 +60,8 @@ export function createBattle({ stage, getRun, record, tutorial, onChange, master
   const ultDmg = () => myUlt().dmg * (myUlt().hits || 1) + ultAdd();
   // 틀렸을 때 연속 정답을 끊습니다. 모서리 접은 교과서(다시 시작한 아이 전용)가 있으면 전투마다 정해진 횟수는 지켜 줍니다.
   function breakCombo() {
+    // 다 찬 필살기는 쓸 때까지 남습니다. 틀려도 비우지 않습니다. (덜 찬 게이지만 "연속 정답"이라 틀리면 비워집니다)
+    if (B.combo >= ultNeed()) return;
     if (R('dogear') && B.rel.dogear > 0 && B.combo > 0) {
       B.rel.dogear -= 1;
       onRelic('dogear');
@@ -427,6 +430,15 @@ export function createBattle({ stage, getRun, record, tutorial, onChange, master
     wasReview = B.phase === 'review';
     fitBattle();
     if (wasReview) showReview();
+    // 한 번 더 맞춥니다 (다음다음 화면 그리기 때). 풀이를 읽고 "다음"을 눌러 돌아오는 순간에는, 위쪽 줄과 안내 글이
+    // 아직 "문제를 푸는 동안"의 작은 크기로 재어져서 싸우는 그림이 덜 줄었습니다. 그러면 낮은 화면에서 필살기 버튼과
+    // 안내 글이 화면 아래로 50px쯤 밀려났습니다. 자리가 잡힌 뒤에 다시 재면 같은 값이거나 바른 값이 나옵니다.
+    if (!wasReview && typeof requestAnimationFrame === 'function') {
+      const mine = ++refit;
+      const again = () => { if (mine === refit && B.phase !== 'review' && B.phase !== 'busy') fitBattle(); };
+      requestAnimationFrame(() => requestAnimationFrame(again));
+      setTimeout(again, 300); // 적의 예고 글이 두 줄로 바뀌는 것처럼 조금 늦게 자리가 잡히는 경우
+    }
   }
 
   // ---- 턴 진행 ----
