@@ -11,31 +11,54 @@ export function createNews({ data, persist }) {
     list = Array.isArray(json) ? json : [];
   }).catch(() => {});
 
+  // 버전마다 접고 펴는 줄 하나입니다. 가장 새 버전만 펼쳐 두고, 지난 버전은 접어 둡니다 (버전이 쌓여도 창이 길어지지 않게).
+  // 줄을 누르면 그 버전의 내용이 펴지고, 다시 누르면 접힙니다. 펴 둔 것은 창을 닫을 때까지 그대로입니다.
+  let opened = null; // 펴 둔 버전들. 창을 새로 열 때 가장 새 버전만 펴 둡니다
   function render() {
     $('newsTitle').textContent = t('news.title');
     $('newsClose').textContent = t('relic.close');
     const box = $('newsList');
     box.innerHTML = '';
+    if (!opened) opened = new Set(list[0] ? [list[0].version] : []);
     list.forEach((entry, i) => {
-      const head = document.createElement('h3');
-      head.textContent = `${t('news.version', { v: entry.version })}${entry.date ? ` · ${entry.date}` : ''}`;
+      const lines = (entry.items && (entry.items[data.lang] || entry.items.ja)) || [];
+      const isOpen = opened.has(entry.version);
+      const head = document.createElement('button');
+      head.type = 'button';
+      head.className = 'news-fold';
+      head.setAttribute('aria-expanded', String(isOpen));
+      const name = document.createElement('b');
+      name.textContent = t('news.version', { v: entry.version });
+      head.appendChild(name);
       if (i === 0) {
         const tag = document.createElement('em');
         tag.textContent = t('news.latest');
         head.appendChild(tag);
       }
+      const count = document.createElement('small');
+      count.textContent = `${entry.date ? `${entry.date} · ` : ''}${t('news.count', { n: lines.length })}`; // 날짜와 줄 수는 오른쪽에 작게
+      head.append(count, document.createElement('i'));
       const ul = document.createElement('ul');
-      for (const line of (entry.items && (entry.items[data.lang] || entry.items.ja)) || []) {
+      ul.hidden = !isOpen;
+      for (const line of lines) {
         const li = document.createElement('li');
         li.textContent = line;
         ul.appendChild(li);
       }
+      head.addEventListener('click', () => {
+        if (opened.has(entry.version)) opened.delete(entry.version);
+        else opened.add(entry.version);
+        const now = opened.has(entry.version);
+        head.setAttribute('aria-expanded', String(now));
+        ul.hidden = !now;
+      });
       box.append(head, ul);
     });
     if (!list.length) box.textContent = t('news.none');
   }
 
   function open() {
+    opened = null; // 열 때마다 가장 새 버전만 펴 둔 상태로 시작합니다
     render();
     if (list[0]) data.newsSeen = list[0].version;
     persist();
