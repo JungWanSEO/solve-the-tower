@@ -738,6 +738,7 @@
     "final": "真のボス {name}"
   },
   "news": {
+    "count": "{n}件",
     "title": "アップデートのお知らせ",
     "version": "バージョン {v}",
     "latest": "新着",

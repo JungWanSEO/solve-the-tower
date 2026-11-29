@@ -738,6 +738,7 @@
     "final": "True Boss {name}"
   },
   "news": {
+    "count": "{n} items",
     "title": "Update news",
     "version": "Version {v}",
     "latest": "New",

@@ -738,6 +738,7 @@
     "final": "진보스 {name}"
   },
   "news": {
+    "count": "{n}줄",
     "title": "업데이트 소식",
     "version": "버전 {v}",
     "latest": "새 소식",

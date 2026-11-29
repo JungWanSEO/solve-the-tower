@@ -955,10 +955,17 @@ html[lang="ko"] .hero-card small { word-break: keep-all; overflow-wrap: anywhere
 @media (max-width: 340px) { .statusbar { gap: 3px; padding-left: 10px; padding-right: 10px; } .stat { padding: 2px 6px 2px 4px; gap: 2px; } .relic-strip { gap: 2px; padding-right: 3px; } }
 
 /* ---- 업데이트 소식 ---- */
-.news-list h3 { margin: 10px 0 4px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
-.news-list h3:first-child { margin-top: 0; }
-.news-list h3 em { font-style: normal; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; color: #0b1430; background: var(--amber); }
-.news-list ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.news-list { display: flex; flex-direction: column; gap: 6px; }
+/* 버전 한 줄: 누르면 그 버전의 내용이 펴집니다 (범위 고르기의 단원 줄과 같은 화살표) */
+.news-fold { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 8px 12px; text-align: left; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+.news-fold b { flex: 0 1 auto; min-width: 0; font-size: 14px; }
+.news-fold em { flex: 0 0 auto; font-style: normal; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; color: #0b1430; background: var(--amber); }
+.news-fold small { flex: 1 1 auto; text-align: right; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.news-fold i { flex: 0 0 auto; width: 8px; height: 8px; margin-right: 4px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform 0.15s; }
+.news-fold[aria-expanded="true"] i { transform: rotate(-135deg); }
+.news-fold[aria-expanded="true"] { border-color: var(--teal); }
+.news-list ul[hidden] { display: none; }
+.news-list ul { margin: 0 0 6px; padding-left: 26px; display: flex; flex-direction: column; gap: 4px; }
 .news-list li { font-size: 14px; line-height: 1.5; color: var(--muted); }
 html[lang="ko"] .news-list li { word-break: keep-all; overflow-wrap: anywhere; }
 
