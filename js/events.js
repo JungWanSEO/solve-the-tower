@@ -10,6 +10,7 @@ import { $, twoLineButton, toast, fillRelicText } from './ui.js';
 import { play } from './sound.js';
 import { scene, hasScene, icon, heroPortrait, currentHeroLook } from './art.js';
 import { HERO_IDS, unlockedHeroes, heroVars, ultVars } from './heroes.js';
+import { reportButton } from './report.js';
 
 // 화면 제목으로 위쪽 장면 그림을 고릅니다. (? 칸은 mystery.<사건>.title 의 사건 이름이 곧 그림 이름)
 const ART = { 'bless.title': 'bless', 'ev.rewardTitle': 'reward', 'ev.shopTitle': 'shop', 'ev.restTitle': 'rest', 'ev.treasureTitle': 'treasure', 'relic.chooseTitle': 'treasure', 'hero.gainedTitle': 'clear', 'ev.overTitle': 'over', 'ev.clearTitle': 'clear' };
@@ -222,13 +223,20 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
       for (const line of steps) { const li = document.createElement('li'); li.textContent = line; list.appendChild(li); }
       text.appendChild(list);
     }
+    // 풀이 아래의 "이 문제 이상해요"
+    const slot = $('evReportSlot');
+    if (slot.dataset.for !== state.id) {
+      slot.dataset.for = state.id;
+      slot.textContent = '';
+      slot.appendChild(reportButton(() => ({ q: state.q, picked: state.picked })));
+    }
   }
 
   // 문제 하나를 풀고 결과를 보여주는 화면.
   // onResult(ok, q) 는 보상을 한 번 적용하고, "결과 문장을 만드는 함수"를 돌려줍니다.
   // after(): 답을 고른 뒤 화면 아래에 더 그릴 것 (예: 얻은 유물 카드)
   function quizScreen({ titleKey, intro, question, onResult, done, tipKind = '', after = null }) {
-    const state = { q: question, picked: -1, result: null };
+    const state = { q: question, picked: -1, result: null, id: String(Math.random()) };
     open(() => {
       base(titleKey, state.picked < 0 ? intro() : state.result().trim()); // 풀이는 아래의 풀이 카드에 따로 나옵니다
       if (tipKind && state.picked < 0) showTip(tipKind);

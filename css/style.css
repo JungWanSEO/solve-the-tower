@@ -853,7 +853,7 @@ body.bigtext .review b { font-size: 17px; }
 body.bigtext .review p, body.bigtext .q-note, body.bigtext .chain-intro { font-size: 15px; }
 body.bigtext .notice { font-size: 15px; }
 /* "연출 줄이기": the same as the device's reduce-motion setting */
-body.calm *, body.calm *::before, body.calm *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+body.calm *, body.calm *::before, body.calm *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; /* 0.01ms 로 두면 '아주 짧은 전환'이 생겨, 크기를 바꾼 직후에 재면 바뀌기 전 값이 나옵니다 (화면 맞춤이 어긋나던 원인) */ }
 .set-box > * { flex-shrink: 0; } /* 줄이 눌리지 않고, 길면 창 안에서 스크롤합니다 */
 
 /* first-visit tip on event screens, and the linked-question note on the range screen */
@@ -886,6 +886,9 @@ body.calm *, body.calm *::before, body.calm *::after { animation-duration: 0.01m
 .answers button.teach { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(255, 200, 87, 0.55), 0 0 18px rgba(255, 200, 87, 0.5); animation: mapPulse 1.2s ease-in-out infinite; }
 
 /* 맞힌 문제의 풀이 카드: 틀렸을 때와 같은 자리, 색만 다르게 (맞힘 = 노랑) */
+/* 풀이 카드 아래의 "이 문제 이상해요": 눈에 덜 띄는 작은 글 버튼 (누르는 곳은 넉넉하게) */
+.report-slot { display: flex; justify-content: flex-end; }
+.report-btn { min-height: 36px; padding: 6px 4px 2px 12px; font: inherit; font-size: 12px; color: var(--muted); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .review.right { border-color: var(--amber); background: rgba(255, 200, 87, 0.08); }
 .review.right b { color: var(--amber); }
 
