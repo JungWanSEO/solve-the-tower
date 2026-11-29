@@ -7,7 +7,8 @@
     "play": "node play.mjs 0.8 3",
     "balance": "node balance.mjs",
     "layout": "node layout.mjs",
-    "perf": "node perf.mjs"
+    "perf": "node perf.mjs",
+    "screens": "node screens.mjs"
   },
   "dependencies": {
     "jsdom": "^31.0.1",

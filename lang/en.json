@@ -743,5 +743,17 @@
     "version": "Version {v}",
     "latest": "New",
     "none": "Could not load the news."
+  },
+  "report": {
+    "button": "Something wrong with this question?",
+    "done": "Copied",
+    "copied": "Question details copied. Paste them in a message to your teacher or the maker.",
+    "failed": "Could not copy. Please send a screenshot instead.",
+    "title": "Question report",
+    "type": "Type",
+    "question": "Question",
+    "options": "Options (○ correct, ▶ picked)",
+    "explain": "Solution",
+    "values": "Values"
   }
 }

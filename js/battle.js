@@ -11,6 +11,7 @@ import { play } from './sound.js';
 import { fitBattle, showReview } from './fit.js';
 import { has } from './relics.js';
 import { isHero, heroOf, ultOf, ultVars } from './heroes.js';
+import { reportButton } from './report.js';
 
 // mastered(type): 그 유형을 이미 정복했는지 (도서관 카드 유물이 봅니다)
 // onRelic(id, vars): 유물의 효과가 났을 때 화면에 알립니다.
@@ -206,6 +207,13 @@ export function createBattle({ stage, getRun, record, tutorial, onChange, master
         list.className = 'steps';
         for (const line of steps) { const li = document.createElement('li'); li.textContent = line; list.appendChild(li); }
         box.appendChild(list);
+      }
+      // 풀이 아래의 "이 문제 이상해요" (문제마다 새로 만들어, 누른 표시가 다음 문제로 넘어가지 않게 합니다)
+      const slot = $('reportSlot');
+      if (slot.shown !== B.cur) {
+        slot.shown = B.cur;
+        slot.textContent = '';
+        slot.appendChild(reportButton(() => ({ q: B.cur, picked: B.picked })));
       }
     }
     if (!showing) return;
