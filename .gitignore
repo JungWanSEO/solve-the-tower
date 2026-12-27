@@ -4,3 +4,4 @@ tools/package-lock.json
 tools/.covered-*.json
 script/ja-fixes.json
 tools/shots/
+export/

@@ -813,7 +813,9 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
       };
       const ICONS = { maxHp: 'maxhp', frail: 'weak', gold: 'coin', hints: 'hint', maxHpSmall: 'maxhp', basic: 'basic', skill: 'skill' };
       const early = !last.clear && last.floor <= B.early;
-      const pool = ['gold', 'hints', 'maxHpSmall', 'basic', 'skill'].sort(() => Math.random() - 0.5).slice(0, 3);
+      const deck = ['gold', 'hints', 'maxHpSmall', 'basic', 'skill'];
+      const pool = [];
+      while (pool.length < 3) pool.push(deck.splice(Math.floor(Math.random() * deck.length), 1)[0]); // 고르게 셋을 뽑습니다
       const picks = early ? ['maxHp', 'frail'] : pool;
       open(() => {
         const cheer = run.cheer ? `\n\n${t('cheer.text', { n: run.cheer, hp: CONFIG.cheer.hp * run.cheer, pct: Math.round(CONFIG.cheer.guard * run.cheer * 100) })}` : '';
