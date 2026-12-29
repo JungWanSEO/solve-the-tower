@@ -597,7 +597,9 @@ async function boot() {
           const opened = level === (data.ascendMax || 0) && level < CONFIG.ascend.max;
           if (opened) {
             data.ascendMax = level + 1;
-            data.ascend = level + 1;
+            // 지도 한 장짜리 연습 탑(튜토리얼 판)을 깼을 때는 열기만 합니다. 도전 단계에는 격려가 없어서,
+            // 저절로 골라 두면 연습 탑을 깬 학생이 못 깬 학생보다 30층을 더 늦게 깹니다.
+            if (run.acts) data.ascend = level + 1;
           }
           data.run = newRun(run.full || run.scope, 0, 0, threeActs(run.full || run.scope));
           persist();
