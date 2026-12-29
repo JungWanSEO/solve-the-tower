@@ -356,7 +356,7 @@
       "en": "Division Saw"
     },
     "mistake": {
-      "ja": "割り算の筆算で、引くときの符号をまちがえる",
+      "ja": "割り算の筆算で、引くときの符号を間違える",
       "ko": "나눗셈 세로셈에서 뺄 때 부호를 틀리기",
       "en": "Getting a sign wrong when subtracting in long division"
     },
