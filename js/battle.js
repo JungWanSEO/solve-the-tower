@@ -197,6 +197,9 @@ export function createBattle({ stage, getRun, record, tutorial, onChange, master
     const hint = $('hintBtn');
     hint.hidden = B.phase !== 'answer';
     $('nextBtn').hidden = B.phase !== 'review';
+    const waits = B.phase === 'review' && B.cur ? B.cur.waits : null;
+    $('shadowNote').hidden = !waits;
+    if (waits) $('shadowNote').textContent = t('shadow.waits', { n: waits });
     // 답을 고른 순간부터 정답과 해설을 답 아래에 보여 줍니다. 맞혔을 때도 보여 줍니다.
     // (찍어서 맞힌 문제도 풀이를 보며 복습하도록. 틀렸을 때는 배우는 순간이라 가장 잘 보이는 자리에 둡니다)
     const missed = Boolean(showing) && B.picked >= 0;
@@ -622,7 +625,7 @@ export function createBattle({ stage, getRun, record, tutorial, onChange, master
     B.picked = i;
     const ok = i === B.cur.correct;
     const fresh = !mastered(B.cur.type); // 도서관 카드: 답하기 전에 아직 정복하지 못한 유형이었는지
-    record(B.cur.type, ok);
+    B.cur.waits = record(B.cur.type, ok, B.shadow ? 'shadow' : 'battle'); // 실험: 이번에 틀려서 그림자가 정해졌으면 기다리는 층
     const soft = ok ? 1 : onWrong(); // 유물: 틀렸을 때 받는 피해의 비율
     if (ok) onRight(fresh);
     play(ok ? 'right' : 'wrong');

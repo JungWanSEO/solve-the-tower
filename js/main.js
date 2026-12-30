@@ -125,18 +125,20 @@ async function boot() {
   });
 
   // 유형별 정답 기록 (도감, 범위 고르기, 복습에 씁니다)
-  function record(type, ok) {
+  function record(type, ok, where = 'quiz') {
+    let waits = null; // 실험: 이번에 틀려서 그림자가 정해졌으면 그 층
     const entry = data.codex[type] || { right: 0, wrong: 0, streak: 0 };
     if (ok) {
       entry.right += 1;
       entry.streak = (entry.streak || 0) + 1;
     } else {
       entry.wrong += 1;
-      noteMiss(data.run, type);
+      waits = noteMiss(data.run, type, where);
       entry.streak = 0;
     }
     data.codex[type] = entry;
     persist();
+    return waits;
   }
 
   // 위쪽 상태 줄
@@ -418,7 +420,7 @@ async function boot() {
     run.visited.push(node.id);
     run.at = node.id;
     run.pending = null;
-    const born = settle(run, node); // 실험: 다음 갈림길에 그림자가 들어옵니다
+    const born = settle(run, node); // 실험: 이번에 정해진 그림자를 한 번만 알립니다
     goMap();
     if (born) {
       if (!data.shadowSeen) {

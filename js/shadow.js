@@ -28,18 +28,36 @@ export function newShadowRun() {
   return run;
 }
 
-export function noteMiss(run, type) {
-  if (!run.missed) return;
+// 틀렸을 때. where: 'battle' 전투(방어 문제도) | 'shadow' 그림자 전투 | 'quiz' 휴식 칸의 복습 같은 전투 밖의 문제
+// 다음 갈림길까지 가는 동안 전투에서 처음 틀린 유형이 그 갈림길의 그림자가 되고, 한 번 정해지면 바뀌지 않습니다.
+// 이번에 정해졌으면 기다리는 층을 돌려줍니다 (풀이 아래의 한 줄에 씁니다). 아니면 null
+export function noteMiss(run, type, where) {
+  if (!run.missed || where === 'shadow' || run.allies.includes(type)) return null; // 그림자 전투와 이미 내 편인 유형은 세지 않습니다
   run.missed = [...run.missed.filter((key) => key !== type), type];
+  if (where !== 'battle') return null; // 전투 밖에서 틀린 것은 settle 의 "마지막으로 틀린 유형"에만 씁니다
+  const here = run.nodes.find((n) => n.id === run.pending);
+  // 지금 칸보다 위에 있는 첫 갈림길. 1~2층이면 3층, 3층 칸에 들어간 뒤부터 6층까지는 7층, 7층부터는 없습니다
+  const slot = here && run.nodes.find((n) => n.slot && n.floor > here.floor);
+  if (!slot || slot.shadow) return null;
+  slot.shadow = type;
+  run.news = type; // 이 전투를 이기고 지도로 돌아왔을 때 알립니다
+  return slot.floor + 1;
 }
 
-// 칸을 끝냈을 때: 바로 위가 그림자의 자리이면, 마지막으로 틀린 유형이 들어갑니다. 돌려주는 값: 새로 생긴 그림자의 유형 (없으면 null)
+// 칸을 끝냈을 때. 갈림길 바로 앞까지 정해지지 않았으면 마지막으로 틀린 유형을 넣습니다. 틀린 유형이 없으면 보통 전투로 둡니다.
+// 돌려주는 값: 지금 지도에서 알릴 그림자의 유형 (없으면 null)
 export function settle(run, node) {
   const slot = run.nodes.find((n) => n.slot && node.next.includes(n.id));
-  if (!slot) return null;
-  const type = [...run.missed].reverse().find((key) => !run.allies.includes(key));
-  if (type) slot.shadow = type;
-  return type || null;
+  if (slot && !slot.shadow) {
+    const type = [...run.missed].reverse().find((key) => !run.allies.includes(key));
+    if (type) {
+      slot.shadow = type;
+      run.news = type;
+    }
+  }
+  const news = run.news || null;
+  run.news = null;
+  return news;
 }
 
 // 갈림길에서 고른 것을 적어 둡니다.

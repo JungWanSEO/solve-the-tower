@@ -1024,3 +1024,4 @@ body.crowned .title h1 span { -webkit-text-fill-color: var(--teal); }
 #screenBattle.shadow-fight #actions, #screenBattle.shadow-fight #specialRow, #screenBattle.shadow-fight #meBox .row:nth-child(2) { display: none; }
 #screenBattle.shadow-fight #foeHpBar { background: #b79cff; }
 #screenBattle.shadow-fight #foeWeak { display: none; }
+.shadow-note { margin: 0; padding: 7px 12px; border-radius: 10px; border: 1px solid #6d56a8; background: #1c1238; color: #d9c8ff; font-size: 0.875rem; line-height: 1.4; }

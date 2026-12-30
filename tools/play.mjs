@@ -100,6 +100,7 @@ function act() {
     $('scopeStart').click(); return; }
   if (vis('screenCodex')) { stats.codexOpened++; $('codexClose').click(); return; }
   if (vis('screenMap')) {
+    checkShadow();
     if ($('codexBtn') && !$('codexBtn').hidden && stats.codexOpened === 0 && Math.random() < 0.3) { $('codexBtn').click(); return; }
     if (!stats.backed && Math.random() < 0.05 && stats.clicks > 20) { stats.backed = 1; $('menuBtn').click(); $('menuQuit').click(); return; }
     const nodes = enabled('#mapRows .node');
@@ -110,7 +111,7 @@ function act() {
     return;
   }
   if (vis('screenBattle')) {
-    if (!$('nextBtn').hidden) { stats.reviews = (stats.reviews || 0) + 1; $('nextBtn').click(); return; }
+    if (!$('nextBtn').hidden) { const note = $('shadowNote'); if (!note.hidden) { const n = Number(note.textContent.match(/(\d+)층/)[1]); promised[`${save().run.began}/${n}`] = Q.debugLast().type; checks.told++; } stats.reviews = (stats.reviews || 0) + 1; $('nextBtn').click(); return; }
     if (!stats.quitBattle && stats.clicks > 40 && Math.random() < 0.02) { stats.quitBattle = 1; $('menuBtn').click(); $('menuQuit').click(); return; }
     if (!$('answers').hidden && enabled('#answers button').length) {
       const hint = $('hintBtn');
@@ -144,6 +145,24 @@ function act() {
   }
 }
 
+// 실험: 안내한 층과 유형이 지도의 그림자와 늘 같은지, 안내가 없던 갈림길은 마지막으로 틀린 유형(내 편 제외)인지 봅니다.
+const promised = {}; const checks = { told: 0, forks: 0, byLast: 0, none: 0, bad: [] };
+let seenFork = '';
+function checkShadow() {
+  const r = save().run; if (!r || !r.nodes) return;
+  for (const s of r.nodes.filter((n) => n.slot)) {
+    const key = `${r.began}/${s.floor + 1}`;
+    if (promised[key] && s.shadow !== promised[key]) checks.bad.push(`${key}: 안내 ${promised[key]} / 실제 ${s.shadow}`);
+    const at = r.nodes.find((n) => n.id === r.at);
+    if (!at || r.pending || !at.next.includes(s.id) || seenFork === key) continue;
+    seenFork = key; checks.forks++;
+    if (promised[key]) continue;
+    const want = [...r.missed].reverse().find((x) => !r.allies.includes(x)) || null;
+    if ((s.shadow || null) !== want) checks.bad.push(`${key}: 마지막 ${want} / 실제 ${s.shadow}`);
+    if (want) checks.byLast++; else checks.none++;
+    if (r.allies.includes(s.shadow)) checks.bad.push(`${key}: 이미 내 편`);
+  }
+}
 const save = () => JSON.parse(window.localStorage.getItem(KEY) || '{}');
 let i = 0;
 let relicNow = 0; const relicCounts = [];
@@ -159,6 +178,7 @@ for (; i < CAP && !errors.length; i++) {
   if (RUNS && i % 12 === 0 && vis('screenTitle') && (save().clears || 0) + stats.defeats >= RUNS) break;
 }
 const s = save();
+if (process.env.CHECK) { checks.bad = [...new Set(checks.bad)]; console.log('SHADOW ' + JSON.stringify(checks), 'errors', errors.length); process.exit(errors.length || checks.bad.length ? 1 : 0); }
 if (relicNow) relicCounts.push(relicNow);
 if (process.env.RELICCOUNT) console.log('RELICS_PER_RUN ' + relicCounts.join(' '));
 if (process.env.JSONOUT) { console.log(JSON.stringify({ acc: ACC, clears: s.clears || 0, deaths: stats.defeats, deathFloors: stats.deathFloors, answered: stats.answers, right: stats.right, errors: errors.length })); process.exit(errors.length ? 1 : 0); }

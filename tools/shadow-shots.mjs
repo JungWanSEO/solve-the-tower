@@ -59,28 +59,56 @@ for (const [W, H] of SIZES) {
   };
   await click('#titleNew');
   await see('#mapRows .node.open');
-  await jump(`(d, r) => { r.at = 's0_0'; r.visited = ['s0_0']; r.pending = null; }`);
-  await see('#mapRows .node.open');
-  await click('#mapRows .node.open'); // 2층의 보통 전투: 한 번 틀리고 끝까지 이깁니다
-  let missed = false;
-  for (let i = 0; i < 40; i++) {
-    await sleep(900);
-    const state = await page.evaluate(() => ({ a: Boolean(document.querySelector('#answers button:not(:disabled)')) && !document.getElementById('answers').hidden, n: !document.getElementById('nextBtn').hidden, b: !document.getElementById('screenBattle').hidden, e: !document.getElementById('screenEvent').hidden }));
-    if (state.e) break;
-    if (state.n) await click('#nextBtn');
-    else if (state.a) { await answer(missed); missed = true; } else if (state.b) await page.evaluate(() => { const b = document.querySelector('[data-action="skill"]'); if (!b.disabled) b.click(); });
-  }
-  await click('#evOptions button');
-  await see('#dialog');
+  // 한 층을 싸워 이깁니다. miss 이면 첫 문제를 틀립니다. 돌려주는 값: 틀린 유형과 풀이 아래의 줄
+  const floorWin = async (miss, name) => {
+    await click('#mapRows .node.open');
+    let got = null;
+    for (let i = 0; i < 80; i++) {
+      await sleep(400);
+      const state = await page.evaluate(() => { const v = (q) => { const e = document.querySelector(q); return Boolean(e && e.getClientRects().length); }; return { a: v('#answers button:not(:disabled)'), n: v('#nextBtn'), b: v('#screenBattle'), e: v('#screenEvent'), note: v('#shadowNote') ? document.getElementById('shadowNote').textContent : '' }; });
+      if (state.e) break;
+      if (state.n) {
+        if (miss && got && !got.done) {
+          got.note = state.note; got.done = true;
+          await shot(name);
+          const tap = await page.evaluate(() => { const b = document.getElementById('nextBtn'); const r0 = b.getBoundingClientRect(); const inView = r0.bottom <= innerHeight + 1; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { inView, hit: b.contains(e) }; });
+          if (!tap.hit) problems.push(`${W}x${H} ${name}: "다음" 버튼이 가려짐`);
+          if (!tap.inView) console.log(`${W}x${H} ${name}: "다음"을 누르려면 조금 내려야 함`);
+        }
+        await click('#nextBtn');
+      } else if (state.a) {
+        const wrong = miss && !got;
+        const type = await page.evaluate(async () => (await import('./js/questions.js')).debugLast().type);
+        await answer(!wrong);
+        if (wrong) got = { type, note: '' };
+      } else if (state.b) await page.evaluate(() => { const b = document.querySelector('[data-action="skill"]'); if (!b.disabled) b.click(); });
+    }
+    await click('#evOptions button');
+    await sleep(500);
+    return got;
+  };
+  const slot3 = () => page.evaluate(() => { const r = JSON.parse(localStorage.getItem('mathrpg_shadow_v1')).run; return r.nodes.find((n) => n.slot).shadow; });
+  const dialogOpen = () => page.evaluate(() => { const e = document.querySelector('#dialogButtons button'); return Boolean(e && e.getClientRects().length); });
+  const a = await floorWin(true, '1-note');
+  if (a.note !== '이 유형이 그림자가 되어 3층에서 기다립니다.') problems.push(`${W}x${H}: 풀이 아래의 줄이 "${a.note}"`);
+  await see('#dialogButtons button');
   await shot('1-born');
   await click('#dialogButtons button');
+  if (await page.evaluate(() => document.querySelectorAll('.node.is-shadow').length) !== 1) problems.push(`${W}x${H}: 1층 뒤의 지도에 그림자가 없음`);
+  await shot('2-map-after-1F');
+  const b = await floorWin(true, '2-second-miss');
+  if (b.note) problems.push(`${W}x${H}: 이미 정해졌는데 줄이 또 나옴`);
+  if (await dialogOpen()) problems.push(`${W}x${H}: 갈림길 앞에서 창이 또 나옴`);
+  if (await slot3() !== a.type) problems.push(`${W}x${H}: 3층이 처음 틀린 유형이 아님`);
+  console.log(`${W}x${H}: 1층 ${a.type} 2층 ${b.type} → 3층 ${await slot3()}`);
   await shot('2-map');
   if (!(await page.$('.node.is-shadow.open'))) problems.push(`${W}x${H}: 그림자가 갈림길에 없음`);
   await click('.node.is-shadow');
   await see('#answers button');
   await sleep(800);
   await shot('3-fight');
-  await answer(false); await sleep(1700); await shot('4-wrong'); await click('#nextBtn');
+  await answer(false); await sleep(1700); await shot('4-wrong');
+  if (await page.evaluate(() => !document.getElementById('shadowNote').hidden || Boolean(JSON.parse(localStorage.getItem('mathrpg_shadow_v1')).run.nodes.filter((n) => n.slot)[1].shadow))) problems.push(`${W}x${H}: 그림자 전투에서 틀린 것이 7층의 그림자가 됨`); await click('#nextBtn');
   await answer(true); await sleep(900); await see('#nextBtn'); await shot('5-right'); await click('#nextBtn');
   await answer(true); await see('#nextBtn'); await click('#nextBtn');
   await see('#dialogButtons button');
