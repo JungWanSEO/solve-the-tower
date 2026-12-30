@@ -25,7 +25,7 @@ import { showGuide, hideGuide } from './guide.js';
 import { createData, inIosSafariTab, ask } from './data.js';
 import { fillIcons, icon, setSceneArt, setHeroLook, heroPortrait } from './art.js';
 
-import { newShadowRun, noteMiss, settle, notePick, closeRun } from './shadow.js'; // 실험: 오답의 그림자
+import { newShadowRun, noteMiss, settle, notePick, closeRun, summary } from './shadow.js'; // 실험: 오답의 그림자
 
 const FIGHTS = ['battle', 'elite', 'midboss', 'boss'];
 
@@ -468,6 +468,8 @@ async function boot() {
   }
   // 실험판: 범위, 모습, 도전 단계, 선물을 고르지 않고 늘 같은 조건으로 출발합니다.
   function goTrial() {
+    // 하던 판을 그만두고 새로 시작하면, 어디서 그만뒀는지를 시험 기록에 남깁니다
+    if (data.run.picks && (data.run.at !== null || data.run.pending !== null)) closeRun(data, data.run, 'quit');
     data.run = newShadowRun();
     data.hero = 'starter';
     setHeroLook('starter');
@@ -582,7 +584,7 @@ async function boot() {
         const climbed = (run.act || 0) * run.floors + node.floor + 1; // 탑 전체에서 몇 번째 층인지 (2막 3층 = 13층)
         data.last = { floor: climbed, clear: false }; // 다음 판의 재도전 선물이 이것을 봅니다
         if (!run.ascend) data.falls = (data.falls || 0) + 1; // 연달아 쓰러진 횟수 (격려 단계가 됩니다)
-        closeRun(data, run, node, false);
+        closeRun(data, run, 'fell', node);
         data.run = newShadowRun();
         persist();
         go('screenEvent');
@@ -637,7 +639,7 @@ async function boot() {
             // 저절로 골라 두면 연습 탑을 깬 학생이 못 깬 학생보다 30층을 더 늦게 깹니다.
             if (run.acts) data.ascend = level + 1;
           }
-          closeRun(data, run, node, true);
+          closeRun(data, run, 'clear', node);
           data.run = newShadowRun();
           persist();
           go('screenEvent');
@@ -768,12 +770,23 @@ async function boot() {
   });
   // 시험 기록: 갈림길에서 무엇을 골랐는지. 옆에서 지켜보지 못했을 때 이 창을 찍어 보내면 됩니다.
   function openTrials() {
-    const lines = (data.trials || []).map((run, i) => {
+    const now = data.run.picks && (data.run.at !== null || data.run.pending !== null) ? [summary(data.run, 'going')] : [];
+    const place = (run) => (run.inside ? `${run.floor}층 ${t(`node.${run.type}`)} 도중` : `${run.floor}층까지 끝내고 지도에서`);
+    const END = { clear: () => '깸', fell: (run) => `${run.floor}층에서 쓰러짐`, quit: (run) => `그만둠 (${place(run)}, 체력 ${run.hp}/${run.max})`, going: (run) => `하는 중 (${place(run)}, 체력 ${run.hp}/${run.max})` };
+    const lines = [...(data.trials || []), ...now].map((run, i) => {
+      run.how = run.how || (run.clear ? 'clear' : 'fell'); // 앞서 만든 시험판의 기록
       const picks = run.picks.map((p) => `  ${p.floor + 1}층: ${p.offered ? `${typeLabel(p.offered)}의 그림자 → ${p.took ? '그림자' : '보통 전투'}` : '그림자 없음'} (체력 ${p.hp}/${p.max})`);
-      return [`${i + 1}판: ${run.clear ? '깸' : `${run.floor}층에서 쓰러짐`} · 내 편 ${run.allies} · ${run.minutes}분`, ...picks].join('\n');
+      if (run.facing) picks.push(`  ${run.facing.floor + 1}층: ${typeLabel(run.facing.offered)}의 그림자 → 고르기 전`);
+      return [`${i + 1}판: ${END[run.how](run)} · 내 편 ${run.allies} · ${run.minutes}분`, ...picks].join('\n');
     });
     ask({ title: '시험 기록', text: lines.join('\n\n') || '아직 끝낸 판이 없습니다.', buttons: [{ label: t('ui.ok'), kind: 'primary' }] });
   }
+  // 화면을 보고 있는 시간만 셉니다 (창을 내려 두거나 처음 화면에 있는 동안은 빼고)
+  setInterval(() => {
+    if (document.hidden || !$('screenTitle').hidden || !data.run.picks) return;
+    data.run.played = (data.run.played || 0) + 5;
+    persist();
+  }, 5000);
   const news = createNews({ data, persist });
   $('titleNews').addEventListener('click', openTrials); // 실험판에서는 소식 대신 시험 기록
   $('titleSettings').addEventListener('click', settings.open);

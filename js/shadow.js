@@ -23,7 +23,8 @@ export function newShadowRun() {
   run.missed = [];  // 틀린 유형. 뒤에 있을수록 최근
   run.allies = [];  // 내 편이 된 그림자의 유형
   run.picks = [];   // 갈림길에서 고른 것 (시험 기록)
-  run.began = Date.now();
+  run.began = Date.now(); // 판을 구별하는 표시
+  run.played = 0;          // 실제로 화면을 보고 있던 시간 (초)
   return run;
 }
 
@@ -49,9 +50,19 @@ export function notePick(run, node) {
   run.picks.push({ floor: node.floor, offered: shadow ? shadow.shadow : null, took: Boolean(node.shadow), hp: run.hp, max: run.maxHp });
 }
 
-// 판이 끝났을 때 시험 기록에 한 줄 더합니다.
-export function closeRun(data, run, node, clear) {
-  data.trials = [...(data.trials || []), {
-    picks: run.picks, clear, floor: node.floor + 1, allies: run.allies.length, minutes: Math.max(1, Math.round((Date.now() - run.began) / 60000)),
-  }];
+// 지금까지의 한 줄. how: 'clear' 깸 | 'fell' 쓰러짐 | 'quit' 그만둠 | 'going' 하는 중
+export function summary(run, how, node = null) {
+  const at = node || run.nodes.find((n) => n.id === (run.pending || run.at)) || null;
+  const next = run.nodes.filter((n) => at && at.next.includes(n.id));
+  const fork = how !== 'clear' && how !== 'fell' && !run.pending && next.length > 1 && next.find((n) => n.shadow); // 그림자를 보고 고르기 전에 멈춘 자리
+  return {
+    picks: run.picks, how, floor: at ? at.floor + 1 : 0, type: at ? (at.shadow ? 'shadow' : at.type) : '', inside: Boolean(run.pending),
+    facing: fork ? { floor: fork.floor, offered: fork.shadow } : null,
+    hp: run.hp, max: run.maxHp, allies: run.allies.length, minutes: Math.max(1, Math.round((run.played || 0) / 60)),
+  };
+}
+
+// 판이 끝났거나 그만두었을 때 시험 기록에 한 줄 더합니다.
+export function closeRun(data, run, how, node = null) {
+  data.trials = [...(data.trials || []), summary(run, how, node)];
 }
