@@ -1014,3 +1014,13 @@ html[lang="ko"] .news-list li { word-break: keep-all; overflow-wrap: anywhere; }
 /* 진보스를 이긴 사람의 처음 화면: 제목이 금빛 */
 body.crowned .title h1 { background: linear-gradient(180deg, #fff3c4 10%, #ffc857 55%, #c98a1b 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.45)) drop-shadow(0 0 18px rgba(255, 200, 87, 0.45)); }
 body.crowned .title h1 span { -webkit-text-fill-color: var(--teal); }
+
+/* ---- 실험: 오답의 그림자 ---- */
+.node.is-shadow { --c: #b79cff; background: radial-gradient(circle at 35% 28%, #2a1d4d, #0d0720 75%); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), 0 0 16px rgba(183, 156, 255, 0.55); }
+.node.is-shadow.open { background: radial-gradient(circle at 35% 28%, #3a2869, #120a26 75%); }
+.node.is-shadow small { color: #d9c8ff; padding: 0 5px; border-radius: 6px; background: rgba(13, 7, 32, 0.85); }
+.dot.type-shadow { --c: #b79cff; }
+.stat.ally { color: #d9c8ff; border-color: #6d56a8; background: #1c1238; }
+#screenBattle.shadow-fight #actions, #screenBattle.shadow-fight #specialRow, #screenBattle.shadow-fight #meBox .row:nth-child(2) { display: none; }
+#screenBattle.shadow-fight #foeHpBar { background: #b79cff; }
+#screenBattle.shadow-fight #foeWeak { display: none; }

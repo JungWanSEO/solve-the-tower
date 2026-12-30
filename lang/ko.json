@@ -100,7 +100,9 @@
     "event": "?",
     "eventSub": "좋은 일일 수도, 나쁜 일일 수도",
     "midboss": "중간 보스",
-    "midbossSub": "반드시 지나가는 강한 적"
+    "midbossSub": "반드시 지나가는 강한 적",
+    "shadow": "그림자",
+    "shadowSub": "틀렸던 유형. 이기면 강화 대신 내 편이 됨"
   },
   "ev": {
     "rewardTitle": "승리",
@@ -125,11 +127,11 @@
     "treasureFail": "자물쇠를 풀지 못했지만 떨어진 {gold}G를 주웠습니다. {explain}",
     "clearTitle": "탑 클리어",
     "clearText": "보스를 쓰러뜨렸습니다. 지금까지 {n}번 클리어했습니다.",
-    "newRun": "범위 고르기로",
+    "newRun": "처음 화면으로",
     "overTitle": "게임 오버",
-    "overText": "{total}층 중 {n}층에서 쓰러졌습니다. 골드와 강화는 사라지고, 도감 기록은 남습니다. 범위를 다시 골라 새 지도에서 시작합니다.",
+    "overText": "{total}층 중 {n}층에서 쓰러졌습니다. 골드와 강화는 사라집니다.",
     "overTextAct": "{a}막 {n}층에서 쓰러졌습니다 (탑 전체 {all}층 중 {at}층). 골드와 강화는 사라지고, 도감 기록은 남습니다. 범위를 다시 골라 1막부터 시작합니다.",
-    "restart": "범위 고르기로",
+    "restart": "처음 화면으로",
     "restUsed": "이 쉼터는 이미 이용했습니다.",
     "treasureUsed": "이 상자는 이미 열어 보려던 상자입니다. 자물쇠가 굳게 잠겨 버렸습니다.",
     "treasureOkRelic": "상자가 열렸습니다. {gold}G와 유물을 얻었습니다.",
@@ -304,9 +306,9 @@
     "continue": "이어서 하기",
     "continueSub": "{total}층 중 {n}층 · 체력 {hp}/{max} · 유형 {types}개",
     "start": "시작하기",
-    "startSub": "범위를 고르고 새 지도에서 출발합니다.",
+    "startSub": "새 지도에서 출발합니다.",
     "restart": "처음부터 다시",
-    "restartSub": "범위부터 다시 골라 새 지도에서 출발합니다.",
+    "restartSub": "새 지도에서 다시 출발합니다.",
     "confirm": "진행 중인 지도가 사라집니다. ({total}층 중 {n}층 · 체력 {hp}/{max} · {gold}G) 도감 기록은 남습니다.",
     "codexSub": "만난 몬스터와 유형별 기록",
     "note": "진행 상황은 이 기기에 자동으로 저장됩니다. 도감 기록은 처음부터 다시 해도 남습니다.",
@@ -322,7 +324,7 @@
     "record": "이긴 전투 {wins} · 탑 클리어 {clears}",
     "tutorialShort": "튜토리얼",
     "setSub": "음량, 언어, 화면, 데이터 관리",
-    "newsShort": "소식",
+    "newsShort": "시험 기록",
     "newsSub": "이번에 바뀐 것 보기"
   },
   "scope": {
@@ -755,5 +757,19 @@
     "options": "보기 (○ 정답, ▶ 고른 답)",
     "explain": "풀이",
     "values": "값"
+  },
+  "shadow": {
+    "name": "{type}의 그림자",
+    "born": "틀린 문제가 그림자가 되었어요. 다시 만나서 이기면 내 편이 됩니다.",
+    "bornAgain": "{type}의 그림자가 나타났어요",
+    "left": "앞으로 {n}번",
+    "solve": "내 체력 {hp}/{max} · 틀리면 -{d}",
+    "right": "그림자가 옅어집니다!",
+    "hit": "정답!",
+    "wonTitle": "승리",
+    "won": "\"{type}\"의 그림자가 내 편이 되었어요. ({gold}G 획득)",
+    "together": "그림자들이 함께 싸웁니다!",
+    "allies": "내 편 그림자",
+    "alliesText": "보스전이 시작되면 하나씩 먼저 공격합니다. (하나당 피해 {n})"
   }
 }

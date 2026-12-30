@@ -258,6 +258,18 @@ export function next(level, favor = '', sure = false, rate = CONFIG.weakRate) {
   return build(pickEntry(templates));
 }
 
+// 실험: 그림자 전투의 문제. 그 유형에서 level 에 가장 가까운 단계로 내되, 바로 전과 같은 문제 틀은 연달아 내지 않습니다.
+export function nextShadow(level, type) {
+  const mine = templates.filter((entry) => entry.type === type);
+  const near = Math.min(...mine.map((entry) => Math.abs(entry.level - level)));
+  const candidates = mine.filter((entry) => Math.abs(entry.level - level) === near);
+  const fresh = candidates.filter((entry) => !last || entry.tpl !== last.raw.tpl);
+  const pool = fresh.length ? fresh : candidates;
+  const entry = pool[rand(pool.length)];
+  remember(recentTypes, entry.type, CONFIG.variety.types);
+  return build(entry);
+}
+
 // 유형을 정해서 문제를 하나 냅니다. (휴식 칸의 복습에 씁니다) 없으면 null.
 export function nextByType(key) {
   const candidates = templates.filter((entry) => entry.type === key);

@@ -2,8 +2,8 @@
 // 재미를 조정할 때는 이 파일의 값만 바꾸면 됩니다. 모두 임시 값입니다.
 export const CONFIG = {
   // 지원 언어와 기본 언어 (lang/ 안의 파일 이름)
-  langs: ['ja', 'ko', 'en'],
-  defaultLang: 'ja',
+  langs: ['ko'], // 실험판의 글은 한국어만 있습니다 (확정되면 일본어와 영어를 만듭니다)
+  defaultLang: 'ko',
 
   player: {
     hp: 30,          // 최대 체력
@@ -41,6 +41,15 @@ export const CONFIG = {
   elite: { hpMul: 1.3, attackAdd: 1 }, // 강적: 체력 배수, 공격 추가
   midboss: { attackAdd: 0, healBefore: 8 }, // healBefore: 중간 보스 방 앞의 샘에서 회복하는 체력 (한 번만)           // 중간 보스: 공격 추가 (체력은 monsters.json)
   boss: { attackAdd: 0 },              // 보스: 공격 추가 (체력은 monsters.json). 보스는 체력과 문제 단계로 어렵게 하고, 공격은 중간 보스와 같습니다
+
+  // 실험: 오답의 그림자 (js/shadow.js)
+  shadow: {
+    need: 2,         // 그림자를 이기는 데 필요한 정답 수 (연속이 아니어도 됨. 유물과 강화는 이 수를 바꾸지 않습니다)
+    hit: 2,          // 그림자 전투에서 틀렸을 때 받는 피해
+    help: 8,         // 보스전이 시작될 때 내 편 그림자 하나가 주는 피해
+    // 시험에 쓰는 유형: 쉬운 단계(1)의 문제 틀이 둘 이상 있는 数学I 의 유형
+    types: ['math1-expr/sets', 'math1-expr/surd', 'math1-expr/polynomial', 'math1-quad/function'],
+  },
 
   map: {
     half: 4,         // 한 막(지도 한 장)에서 중간 보스 앞뒤로 갈라지는 길이 몇 층씩인지 (한 막의 층수 = half × 2 + 2 → 10층. 탑은 3막이라 30층)
@@ -130,7 +139,7 @@ export const CONFIG = {
   trueBoss: {
     clears: 1,   // 탑을 이만큼 깬 뒤부터 열쇠가 나옵니다 (처음 하는 학생에게는 보이지 않게)
     heal: 12,    // 문지기를 이긴 뒤, 진보스와 싸우기 전에 회복하는 체력
-    on: true,    // false 로 바꾸면 열쇠가 나오지 않습니다 (밸런스를 잴 때 비교용)
+    on: false,   // 실험판에서는 끕니다. false 로 바꾸면 열쇠가 나오지 않습니다 (밸런스를 잴 때 비교용)
   },
 
   // 모습(직업). 탑을 깬 횟수가 clears 이상이면 얻습니다. 어떤 모습인지는 js/heroes.js, 이름과 설명은 lang/ 의 hero.<id>. 임시 값입니다.
@@ -187,5 +196,5 @@ export const CONFIG = {
   codexStreak: 3,    // 한 유형을 몇 번 연속으로 맞히면 "정복"인지
 
   // 저장 기록의 이름. 바꾸면 기존 플레이어의 기록이 사라지므로 예전 이름을 그대로 둡니다.
-  saveKey: 'mathrpg_save_v1',
+  saveKey: 'mathrpg_shadow_v1', // 실험판은 원래 게임의 기록을 건드리지 않습니다
 };

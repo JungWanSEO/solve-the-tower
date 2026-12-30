@@ -1,6 +1,6 @@
 // 처음 화면: 이어서 하기 / 처음부터 시작 / 도감
 import { t } from './i18n.js';
-import { allTypeKeys, subjectNames } from './questions.js';
+import { subjectNames } from './questions.js';
 import { nodeOf } from './run.js';
 import { $ } from './ui.js';
 import { scene } from './art.js';
@@ -15,7 +15,7 @@ export function createTitle({ getRun, getRecord = () => null, onContinue, onNew,
   function render() {
     const run = getRun();
     const going = hasProgress(run);
-    const all = allTypeKeys();
+    const all = run.scope; // 실험판: 전체 범위가 아니라 시험에 쓰는 유형만 적습니다
     $('titleUnit').textContent = t('title.sub', { subjects: subjectNames(all).join(' · '), n: all.length });
 
     // 탑 그림 (직접 그린 그림이 있으면 그것으로)

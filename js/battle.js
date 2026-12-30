@@ -3,7 +3,7 @@
 // 체력, 힌트, 강화는 "지도 한 장"의 상태(run)에서 가져옵니다.
 import { CONFIG } from './config.js';
 import { t, pick } from './i18n.js';
-import { next, explainText, explainSteps, explainBrief, typeLabel, optionText, hasChain, nextChain, stepSummary, questionText, setDebugLast } from './questions.js';
+import { next, explainText, explainSteps, explainBrief, typeLabel, optionText, hasChain, nextChain, nextShadow, stepSummary, questionText, setDebugLast } from './questions.js';
 import { fillQuestion } from './qview.js';
 import { $ } from './ui.js';
 import { icon } from './art.js';
@@ -154,6 +154,7 @@ export function createBattle({ stage, getRun, record, tutorial, onChange, master
 
   // 적이 이번 턴에 주는 피해
   function intentDamage() {
+    if (B.shadow) return CONFIG.shadow.hit; // 실험: 그림자는 강한 공격이 없고 늘 같은 피해
     let dmg = B.intent === 'big' ? CONFIG.foeAttack.big : CONFIG.foeAttack.normal;
     if (B.kind === 'elite') dmg += CONFIG.elite.attackAdd;
     if (B.kind === 'midboss') dmg += CONFIG.midboss.attackAdd;
@@ -359,6 +360,8 @@ export function createBattle({ stage, getRun, record, tutorial, onChange, master
     if (!B.foe) return;
     const run = getRun();
     let name = pick(B.foe.name);
+    if (B.shadow) name = t('shadow.name', { type: typeName(B.shadow) });
+    $('screenBattle').classList.toggle('shadow-fight', Boolean(B.shadow)); // 행동 버튼과 필살기 줄을 감춥니다 (css)
     if (B.kind === 'elite') name = t('ui.elite', { name });
     if (B.kind === 'midboss') name = t('ui.midboss', { name });
     if (B.kind === 'boss') name = t('ui.boss', { name });
@@ -366,7 +369,7 @@ export function createBattle({ stage, getRun, record, tutorial, onChange, master
     $('foeWeak').textContent = t('ui.weak', { type: typeName(B.weak) }) + (B.sure > 0 ? ` ${t('ui.weakSure', { n: B.sure })}` : ''); // 약점 쪽지가 남아 있으면 남은 횟수
     $('foeHpBar').style.width = `${Math.max(0, (B.foeHp / B.foeMax) * 100)}%`;
     $('foeHpGhost').style.width = $('foeHpBar').style.width; // 흰 줄이 조금 늦게 따라 줄어, 방금 깎인 만큼이 보입니다.
-    $('foeHpText').textContent = `${Math.max(0, B.foeHp)} / ${B.foeMax}`;
+    $('foeHpText').textContent = B.shadow ? t('shadow.left', { n: Math.max(0, B.foeHp) }) : `${Math.max(0, B.foeHp)} / ${B.foeMax}`;
     $('foeIntentText').textContent = t(B.intent === 'big' ? 'ui.intentBig' : 'ui.intentNormal', { d: intentDamage() });
     if ($('foeIntentIco').dataset.kind !== B.intent) {
       $('foeIntentIco').dataset.kind = B.intent;
@@ -458,6 +461,7 @@ export function createBattle({ stage, getRun, record, tutorial, onChange, master
   // ---- 턴 진행 ----
   function planIntent() {
     B.turn += 1;
+    if (B.shadow) { B.intent = 'normal'; return; }
     B.intent = B.turn % (R('alarm') ? RC.alarm : CONFIG.foeAttack.bigEvery) === 0 ? 'big' : 'normal'; // 알람 시계: 강한 공격이 더 드물게
     if (B.intent === 'big') {
       stage.foeSpecial(); // 고유 동작으로 강한 공격을 예고
@@ -471,6 +475,19 @@ export function createBattle({ stage, getRun, record, tutorial, onChange, master
     B.chain = null;
     B.cur = null;
     B.picked = -1;
+    if (B.shadow) { askShadow(); return; }
+    render();
+  }
+
+  // 실험: 그림자는 행동을 고르지 않고 바로 문제를 냅니다. 언제나 그림자의 유형입니다.
+  function askShadow() {
+    B.cur = nextShadow(B.foe.basicLevel || 1, B.shadow);
+    B.cur.action = 'basic';
+    B.cur.removed = -1;
+    B.cur.fill = null;
+    B.lastAction = 'basic';
+    B.phase = 'answer';
+    say('shadow.solve', { d: CONFIG.shadow.hit, hp: getRun().hp, max: getRun().maxHp }); // 행동 고르는 화면이 없어 체력을 볼 곳이 여기뿐입니다
     render();
   }
 
@@ -656,6 +673,13 @@ export function createBattle({ stage, getRun, record, tutorial, onChange, master
       return;
     }
 
+    if (ok && B.shadow) {
+      say('shadow.right');
+      render();
+      stage.heroAttack(t('shadow.hit'), true, live(() => afterHit(1)));
+      return;
+    }
+
     if (ok) {
       const weak = B.cur.type === B.weak;
       const base = B.cur.action === 'skill' ? skillDmg() : basicDmg();
@@ -780,12 +804,13 @@ export function createBattle({ stage, getRun, record, tutorial, onChange, master
 
   // 전투 시작. monster 는 monsters.json 의 항목입니다.
   // floor: 지도에서 몇 번째 층인지 (0 부터). 처음 몇 층의 보통 전투는 적의 체력이 낮습니다.
-  function start({ monster, kind, weak, safe, floor = 99 }, onEnd) {
+  function start({ monster, kind, weak, safe, floor = 99, shadow = null }, onEnd) {
     B.gen += 1;
     $('screenBattle').classList.remove('finale');
     B.foe = monster;
     B.weak = weak;
     B.kind = kind;
+    B.shadow = shadow; // 실험: 그림자 전투이면 그 유형
     B.safe = Boolean(safe);
     const run = getRun();
     const level = run.ascend || 0;
@@ -796,6 +821,7 @@ export function createBattle({ stage, getRun, record, tutorial, onChange, master
     B.foeMax = Math.round(monster.hp * (kind === 'elite' ? CONFIG.elite.hpMul : 1) * tough * warmup * later);
     // 재도전 선물 "약해진 적": 남은 횟수 동안 전투·강적의 체력이 1 입니다. (횟수는 이겼을 때 js/main.js 가 줄입니다)
     if (run.frail > 0 && (kind === 'battle' || kind === 'elite')) B.foeMax = 1;
+    if (shadow) B.foeMax = CONFIG.shadow.need;
     B.foeHp = B.foeMax;
     B.sure = run.weakNote || 0; // ? 칸 "약점 쪽지"를 읽었으면 이 전투에서 씁니다
     run.weakNote = 0;
@@ -812,9 +838,32 @@ export function createBattle({ stage, getRun, record, tutorial, onChange, master
     B.shownFoeHp = null;
     stage.setHero(run.hero || 'starter');
     stage.heroUp();
-    stage.setFoe(monster.id);
+    stage.setFoe(monster.id, Boolean(shadow));
+    if (kind === 'boss' && (run.allies || []).length) {
+      B.phase = 'busy';
+      say('shadow.together');
+      render();
+      shadowsStrike(run.allies.length);
+      return;
+    }
     say('msg.choose');
     backToChoose();
+  }
+
+  // 실험: 보스전이 시작되면 내 편 그림자가 하나씩 먼저 공격합니다. 그다음 평소처럼 시작합니다.
+  function shadowsStrike(left) {
+    if (left <= 0) {
+      say('msg.choose');
+      backToChoose();
+      return;
+    }
+    const dmg = CONFIG.shadow.help;
+    stage.shadowAttack(`-${dmg}`, live(() => {
+      play('weak');
+      B.foeHp -= dmg;
+      render();
+      stage.wait(0.5, live(() => shadowsStrike(left - 1)));
+    }));
   }
 
   // ---- 버튼 연결 ----

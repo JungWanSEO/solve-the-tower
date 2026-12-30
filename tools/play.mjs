@@ -8,6 +8,11 @@ process.argv.splice(2, 0, ROOT);
 const ACC = Number(process.argv[3] || 0.75);
 const WANT_CLEARS = Number(process.argv[4] || 1);
 const SEED_SAVE = process.argv[5] || '';
+const KEY = 'mathrpg_shadow_v1'; // 실험판의 저장
+// 실험: POLICY=seek 그림자를 늘 찾아감 | avoid 늘 피함 | 없으면 아무거나. SPREAD=0.2 유형마다 정답률이 다름 (판마다 유형별로 −, 0, + 가운데 하나). GAP=0.2 그림자 전투에서 정답률이 이만큼 낮음
+const SPREAD = Number(process.env.SPREAD || 0), GAP = Number(process.env.GAP || 0);
+const offs = new Map(); let offRun = 0;
+const rateOf = (type) => { const began = (save().run || {}).began; if (began !== offRun) { offRun = began; offs.clear(); } if (!offs.has(type)) offs.set(type, (Math.floor(Math.random() * 3) - 1) * SPREAD); const fight = window.document.getElementById('screenBattle'); const dark = !fight.hidden && fight.classList.contains('shadow-fight'); return Math.max(0.05, Math.min(0.98, ACC + offs.get(type) - (dark ? GAP : 0))); };
 
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/<script[^>]*><\/script>/, '');
 const dom = new JSDOM(html, { url: 'http://localhost/', pretendToBeVisual: false });
@@ -30,7 +35,7 @@ g.fetch = async (p) => {
   if (!fs.existsSync(file)) return { ok: false, status: 404, json: async () => ({}) };
   return { ok: true, status: 200, json: async () => JSON.parse(fs.readFileSync(file, 'utf8')) };
 };
-if (SEED_SAVE) window.localStorage.setItem('mathrpg_save_v1', SEED_SAVE);
+if (SEED_SAVE) window.localStorage.setItem(KEY, SEED_SAVE);
 const errors = [];
 process.on('unhandledRejection', (e) => errors.push('unhandled: ' + (e && e.stack || e)));
 const origErr = console.error; console.error = (...a) => { errors.push(a.map(String).join(' ')); };
@@ -77,7 +82,7 @@ function solve(textId, boxSel) {
   stats.types[lastQ.type] = (stats.types[lastQ.type] || 0) + 1;
   const good = btns.find((b) => b.textContent === ans);
   const bad = btns.filter((b) => b.textContent !== ans);
-  const pickGood = Math.random() < ACC || !bad.length;
+  const pickGood = Math.random() < rateOf(lastQ.type) || !bad.length;
   stats.answers++; if (pickGood && good) stats.right++;
   (pickGood && good ? good : rnd(bad)).click();
   return true;
@@ -98,6 +103,8 @@ function act() {
     if ($('codexBtn') && !$('codexBtn').hidden && stats.codexOpened === 0 && Math.random() < 0.3) { $('codexBtn').click(); return; }
     if (!stats.backed && Math.random() < 0.05 && stats.clicks > 20) { stats.backed = 1; $('menuBtn').click(); $('menuQuit').click(); return; }
     const nodes = enabled('#mapRows .node');
+    const dark = nodes.find((x) => x.classList.contains('is-shadow'));
+    if (dark && process.env.POLICY) { stats.clicks++; (process.env.POLICY === 'seek' ? dark : nodes.find((x) => x !== dark)).click(); return; }
     // SMART=1: 사람처럼 길을 고릅니다. 체력이 60% 아래면 휴식 칸을, 넉넉하면 강적을 피하지 않고 아무 칸이나 고릅니다.
     if (nodes.length) { const r0 = save().run || {}; const low = process.env.SMART && r0.maxHp && r0.hp / r0.maxHp < 0.6; const rest = nodes.filter((x) => x.classList.contains('type-rest')); const safe = nodes.filter((x) => !x.classList.contains('type-elite')); const n = low && rest.length ? rnd(rest) : low && safe.length ? rnd(safe) : rnd(nodes); const type = [...n.classList].find((c) => c.startsWith('type-')); stats.nodes[type] = (stats.nodes[type] || 0) + 1; if (/battle|elite|boss/.test(type)) stats.battles++; shopClicks = 0; n.click(); stats.clicks++; }
     return;
@@ -137,7 +144,7 @@ function act() {
   }
 }
 
-const save = () => JSON.parse(window.localStorage.getItem('mathrpg_save_v1') || '{}');
+const save = () => JSON.parse(window.localStorage.getItem(KEY) || '{}');
 let i = 0;
 let relicNow = 0; const relicCounts = [];
 const CAP = Number(process.env.CAP || 400000);

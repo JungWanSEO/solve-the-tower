@@ -4,7 +4,7 @@
 import { CONFIG } from './config.js';
 import { loadLang, applyStatic, t, pick } from './i18n.js';
 import { load, store } from './save.js';
-import { loadAll, setScope, allTypeKeys, hasType, hasUnit, subjectNames, actsFor, actLabel, starterKeys } from './questions.js';
+import { typeLabel, loadAll, setScope, allTypeKeys, hasType, hasUnit, subjectNames, actsFor, actLabel, starterKeys } from './questions.js';
 import { newRun, nextAct, isLastAct } from './run.js';
 import { RELICS, has, relicVars } from './relics.js';
 import { heroOf, unlockedHeroes, newHeroes, heroVars, ultVars } from './heroes.js';
@@ -24,6 +24,8 @@ import { fitBattle, watchFit } from './fit.js';
 import { showGuide, hideGuide } from './guide.js';
 import { createData, inIosSafariTab, ask } from './data.js';
 import { fillIcons, icon, setSceneArt, setHeroLook, heroPortrait } from './art.js';
+
+import { newShadowRun, noteMiss, settle, notePick, closeRun } from './shadow.js'; // 실험: 오답의 그림자
 
 const FIGHTS = ['battle', 'elite', 'midboss', 'boss'];
 
@@ -60,7 +62,7 @@ async function boot() {
   // 탑은 항상 3막입니다: 고른 범위를 셋으로 나눕니다 (js/questions.js 의 actsFor). 나눌 유형이 없으면 null.
   const threeActs = (keys) => { const acts = actsFor(keys); return acts.length > 1 ? acts : null; };
   // 저장된 지도가 없거나 예전 형식이면 새로 만듭니다. 범위가 없던 지도는 전체 범위로 봅니다.
-  if (!data.run || !Array.isArray(data.run.nodes)) data.run = newRun(starterKeys(), 0, 0, data.tut === 'done' ? threeActs(starterKeys()) : null); // 처음 판(튜토리얼)은 첫 과목의 문제만, 지도 한 장(10층)
+  if (!data.run || !Array.isArray(data.run.nodes)) data.run = newShadowRun(); // 실험판은 늘 같은 고정 지도 한 장입니다
   setHeroLook(heroOf(data.run)); // 장면 그림 속 주인공을 이어서 할 판의 모습으로
   if (!Array.isArray(data.run.scope) || !data.run.scope.some(hasType)) data.run.scope = allTypeKeys();
   data.run.scope = data.run.scope.filter(hasType); // 꺼진 단원의 유형이 예전 기록에 남아 있으면 뺍니다
@@ -130,6 +132,7 @@ async function boot() {
       entry.streak = (entry.streak || 0) + 1;
     } else {
       entry.wrong += 1;
+      noteMiss(data.run, type);
       entry.streak = 0;
     }
     data.codex[type] = entry;
@@ -168,6 +171,10 @@ async function boot() {
       chips.push(['keys', 'key', `${kinds.filter((k) => keys[k]).length}/3`]); // 좁은 화면에서도 한 줄에 들어가도록 그림과 숫자만
       info.keys = [t('key.title'), `${t('key.text')}\n\n${kinds.map((k) => `${keys[k] ? '●' : '○'} ${t(`key.${k}.name`)}: ${t(`key.${k}.where`)} (${t(keys[k] ? 'key.have' : 'key.none')})`).join('\n')}`];
     }
+    if ((run.allies || []).length) { // 실험: 내 편 그림자
+      chips.push(['ally', '', `×${run.allies.length}`]);
+      info.ally = [t('shadow.allies'), `${run.allies.map((key) => `· ${typeLabel(key)}`).join('\n')}\n\n${t('shadow.alliesText', { n: CONFIG.shadow.help })}`];
+    }
     if (run.frail > 0) {
       chips.push(['tag frail', '', t('bless.frailLeft', { n: run.frail })]);
       info.frail = [t('bless.frail'), t('bless.frailSub', CONFIG.bless)];
@@ -189,6 +196,7 @@ async function boot() {
           chip.addEventListener('click', () => ask({ title: info[kind][0], text: info[kind][1], buttons: [{ label: t('ui.ok'), kind: 'primary' }] }));
         }
         if (ico) chip.innerHTML = icon(ico);
+        if (kind === 'ally') chip.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#120a26" stroke="#b79cff" stroke-width="2" d="M12 3c-4.4 0-7 3.2-7 7.4V20l2.4-1.8L9.7 20l2.3-1.8 2.3 1.8 2.3-1.8L19 20v-9.6C19 6.2 16.4 3 12 3z"/><circle cx="9.5" cy="10.5" r="1.4" fill="#f3ecff"/><circle cx="14.5" cy="10.5" r="1.4" fill="#f3ecff"/></svg>';
         chip.append(text);
         bar.appendChild(chip);
       }
@@ -410,7 +418,15 @@ async function boot() {
     run.visited.push(node.id);
     run.at = node.id;
     run.pending = null;
+    const born = settle(run, node); // 실험: 다음 갈림길에 그림자가 들어옵니다
     goMap();
+    if (born) {
+      if (!data.shadowSeen) {
+        data.shadowSeen = true;
+        persist();
+        ask({ title: t('shadow.name', { type: typeLabel(born) }), text: t('shadow.born'), buttons: [{ label: t('ui.ok'), kind: 'primary' }] });
+      } else toast(t('shadow.bornAgain', { type: typeLabel(born) }));
+    }
   }
 
   // 범위 고르기: 고른 유형으로 새 지도를 만들어 출발합니다.
@@ -450,7 +466,17 @@ async function boot() {
       goMap();
     }
   }
+  // 실험판: 범위, 모습, 도전 단계, 선물을 고르지 않고 늘 같은 조건으로 출발합니다.
+  function goTrial() {
+    data.run = newShadowRun();
+    data.hero = 'starter';
+    setHeroLook('starter');
+    data.relics = { ...(data.relics || {}), [CONFIG.hero.starter.relic]: true };
+    setScope(data.run.scope);
+    goMap();
+  }
   function goScope() {
+    if (CONFIG.shadow) { goTrial(); return; }
     // 탑을 깨서 새 모습을 얻었으면, 범위를 고르기 전에 한 번 알려 줍니다. (이미 깬 기록이 있는 학생은 업데이트 뒤 처음 시작할 때)
     const fresh = tutorial.active() ? [] : newHeroes(data);
     if (fresh.length) {
@@ -499,7 +525,7 @@ async function boot() {
     title.render();
   }
 
-  function chooseMonster(kind) {
+  function chooseMonster(kind, shadow = '') {
     const run = getRun();
     // 이번 범위에 들어 있는 단원의 몬스터가 먼저 나옵니다. 하나도 없으면 전체에서 고릅니다.
     const units = new Set(run.scope.map((key) => key.split('/')[0]));
@@ -510,6 +536,7 @@ async function boot() {
     const any = (list) => list[Math.floor(Math.random() * list.length)];
     if (kind === 'boss') return any(fit(monsters.filter((m) => m.boss)));
     if (kind === 'midboss') return any(fit(monsters.filter((m) => m.midboss)));
+    if (kind === 'shadow') return any(fit(monsters.filter((m) => !m.boss && !m.midboss && !m.final && !m.gate && m.weak.split('/')[0] === shadow.split('/')[0])));
     const normal = monsters.filter((m) => !m.boss && !m.midboss && !m.final && !m.gate); // 진보스는 열쇠를 모았을 때만 나옵니다
     if (tutorial.active()) return normal[0];
     const base = fit(normal);
@@ -529,7 +556,7 @@ async function boot() {
   function fight(node, kind = node.type) {
     const run = getRun();
     // 닫았다가 다시 열어도 같은 적이 나오도록 칸에 적어 둡니다.
-    if (!node.monster) node.monster = chooseMonster(kind).id;
+    if (!node.monster) node.monster = (node.shadow ? chooseMonster('shadow', node.shadow) : chooseMonster(kind)).id;
     const monster = monsters.find((m) => m.id === node.monster) || monsters[0];
     if (!node.weak || !run.scope.includes(node.weak)) node.weak = chooseWeak(monster);
     run.lastFoe = monster.id;
@@ -546,7 +573,8 @@ async function boot() {
 
     tutorial.emit('fight');
     go('screenBattle');
-    battle.start({ monster, kind, weak: node.weak, safe: tutorial.active(), floor: node.floor }, (result) => {
+    if (node.shadow) node.weak = node.shadow;
+    battle.start({ monster, kind, weak: node.weak, safe: tutorial.active(), floor: node.floor, shadow: node.shadow || null }, (result) => {
       if (result === 'lose') {
         // 게임 오버: 지도 한 장의 진행은 사라지고, 도감 기록은 남습니다.
         data.deaths = (data.deaths || 0) + 1;
@@ -554,10 +582,11 @@ async function boot() {
         const climbed = (run.act || 0) * run.floors + node.floor + 1; // 탑 전체에서 몇 번째 층인지 (2막 3층 = 13층)
         data.last = { floor: climbed, clear: false }; // 다음 판의 재도전 선물이 이것을 봅니다
         if (!run.ascend) data.falls = (data.falls || 0) + 1; // 연달아 쓰러진 횟수 (격려 단계가 됩니다)
-        data.run = newRun(run.full || run.scope, 0, 0, threeActs(run.full || run.scope));
+        closeRun(data, run, node, false);
+        data.run = newShadowRun();
         persist();
         go('screenEvent');
-        events.gameover({ floor: node.floor + 1, total: run.floors, act: (run.act || 0) + 1, acts, climbed, all: acts * run.floors }, goScope);
+        events.gameover({ floor: node.floor + 1, total: run.floors, act: (run.act || 0) + 1, acts, climbed, all: acts * run.floors }, goTitle);
         return;
       }
       // 유물: 돼지 저금통은 골드를, 간식 주머니와 무거운 가방은 승리 회복을 바꿉니다.
@@ -569,6 +598,13 @@ async function boot() {
       run.hp = Math.min(run.maxHp, run.hp + Math.max(0, heal));
       if (run.frail > 0 && (kind === 'battle' || kind === 'elite')) run.frail -= 1;
       tutorial.emit('won');
+      if (node.shadow) { // 실험: 그림자를 이기면 강화 대신 그 그림자가 내 편이 됩니다
+        run.allies.push(node.shadow);
+        play('charge');
+        complete(node);
+        ask({ title: t('shadow.wonTitle'), text: t('shadow.won', { type: typeLabel(node.shadow), gold }), buttons: [{ label: t('ui.ok'), kind: 'primary' }] });
+        return;
+      }
       go('screenEvent');
       if (kind === 'boss' && !isLastAct(run)) {
         // 긴 탑: 막의 보스를 이기면 유물을 하나 고르고 다음 막으로 넘어갑니다. (탑 클리어는 마지막 막에서)
@@ -594,17 +630,18 @@ async function boot() {
           data.falls = 0;
           // 지금 열려 있는 가장 높은 도전 단계로 깼으면 다음 단계가 열립니다.
           const level = run.ascend || 0;
-          const opened = level === (data.ascendMax || 0) && level < CONFIG.ascend.max;
+          const opened = false; // 실험판에는 도전 단계가 없습니다
           if (opened) {
             data.ascendMax = level + 1;
             // 지도 한 장짜리 연습 탑(튜토리얼 판)을 깼을 때는 열기만 합니다. 도전 단계에는 격려가 없어서,
             // 저절로 골라 두면 연습 탑을 깬 학생이 못 깬 학생보다 30층을 더 늦게 깹니다.
             if (run.acts) data.ascend = level + 1;
           }
-          data.run = newRun(run.full || run.scope, 0, 0, threeActs(run.full || run.scope));
+          closeRun(data, run, node, true);
+          data.run = newShadowRun();
           persist();
           go('screenEvent');
-          events.clear(gold, goScope, opened ? level + 1 : 0, extra);
+          events.clear(gold, goTitle, opened ? level + 1 : 0, extra);
           celebrate();
         };
         // 열쇠 셋을 모았으면 진보스에게 도전할 수 있습니다. 져도 탑을 깬 기록은 그대로입니다.
@@ -684,6 +721,7 @@ async function boot() {
       run.hints += 1;
       onRelic('note');
     }
+    if (run.pending !== node.id) notePick(run, node);
     run.pending = node.id;
     persist();
     tutorial.emit('picked');
@@ -728,14 +766,22 @@ async function boot() {
       goData();
     },
   });
+  // 시험 기록: 갈림길에서 무엇을 골랐는지. 옆에서 지켜보지 못했을 때 이 창을 찍어 보내면 됩니다.
+  function openTrials() {
+    const lines = (data.trials || []).map((run, i) => {
+      const picks = run.picks.map((p) => `  ${p.floor + 1}층: ${p.offered ? `${typeLabel(p.offered)}의 그림자 → ${p.took ? '그림자' : '보통 전투'}` : '그림자 없음'} (체력 ${p.hp}/${p.max})`);
+      return [`${i + 1}판: ${run.clear ? '깸' : `${run.floor}층에서 쓰러짐`} · 내 편 ${run.allies} · ${run.minutes}분`, ...picks].join('\n');
+    });
+    ask({ title: '시험 기록', text: lines.join('\n\n') || '아직 끝낸 판이 없습니다.', buttons: [{ label: t('ui.ok'), kind: 'primary' }] });
+  }
   const news = createNews({ data, persist });
-  $('titleNews').addEventListener('click', news.open);
+  $('titleNews').addEventListener('click', openTrials); // 실험판에서는 소식 대신 시험 기록
   $('titleSettings').addEventListener('click', settings.open);
   $('menuSettings').addEventListener('click', settings.open);
 
   watchFit();
   goTitle();
-  news.showIfNew(); // 새 버전을 처음 열었으면 업데이트 소식을 한 번 보여 줍니다
+  // news.showIfNew(); // 실험판에서는 소식을 띄우지 않습니다. 새 버전을 처음 열었으면 업데이트 소식을 한 번 보여 줍니다
   document.body.classList.add('ready'); // 불러오기 끝: 진행 막대를 치우고 버튼을 보여 줍니다.
   clearTimeout(window.sttSlow);
   watchUpdate();
@@ -746,8 +792,9 @@ function watchUpdate() {
   // 처음 화면 아래에 지금 버전을 작게 적습니다. (sw.js 의 VERSION 한 곳에서 읽습니다)
   fetch('./sw.js').then((res) => res.text()).then((text) => {
     const found = text.match(/VERSION = '([^']+)'/);
-    if (found) $('versionText').textContent = `v${found[1]}`;
+    if (found) $('versionText').textContent = `시험판 v${found[1]}`;
   }).catch(() => {});
+  if (CONFIG.shadow) return; // 실험판은 오프라인 저장을 쓰지 않습니다 (원래 게임의 저장과 섞이지 않게)
   if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
   navigator.serviceWorker.register('./sw.js').then((reg) => {
     const offer = (worker) => {

@@ -9,7 +9,8 @@ const BAND = [36, 206];
 const TALL = { magician: 20, shadow: 30, tower: 32, hopper: 32 };
 
 export function createStage(canvas) {
-  const ctx = canvas.getContext('2d');
+  let ctx = canvas.getContext('2d');
+  const dark = document.createElement('canvas'); // 실험: 그림자가 된 적을 따로 그려 어둡게 칠하는 종이
 
   function fit() {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -91,6 +92,7 @@ export function createStage(canvas) {
     if (dec(S.foe, 'spec', 0.8, dt)) S.foe.flag = !S.foe.flag;
     if (dec(S.foe, 'dead', 0.6, dt)) S.foe.gone = true;
     dec(S, 'guard', 0.7, dt);
+    if (S.ally > 0) { S.ally += dt / 0.45; if (S.ally >= 1) S.ally = 0; }
     S.shake = Math.max(0, S.shake - dt * 24);
     for (let i = S.parts.length - 1; i >= 0; i--) {
       const p = S.parts[i];
@@ -1298,6 +1300,29 @@ export function createStage(canvas) {
     return p;
   }
 
+  // 실험: 적을 다른 종이에 그린 뒤 그 모양만 어둡게 칠하고, 밤하늘에 묻히지 않게 가장자리를 밝혀 옮깁니다.
+  function drawShadow(f) {
+    const main = ctx;
+    const SCALE = 3;
+    const R = 130; // 적의 둘레 (그림 좌표)
+    dark.width = R * 2 * SCALE;
+    dark.height = R * 2 * SCALE;
+    ctx = dark.getContext('2d');
+    ctx.setTransform(SCALE, 0, 0, SCALE, R * SCALE, R * SCALE);
+    drawFoe(S.kind, f);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 0.86;
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.fillStyle = '#0a0618';
+    ctx.fillRect(0, 0, dark.width, dark.height);
+    ctx = main;
+    ctx.save();
+    ctx.shadowColor = '#b79cff';
+    ctx.shadowBlur = 14;
+    ctx.drawImage(dark, -R, -R, R * 2, R * 2);
+    ctx.restore();
+  }
+
   function draw() {
     const h = S.hero;
     const f = S.foe;
@@ -1394,9 +1419,23 @@ export function createStage(canvas) {
       ctx.scale(pf.sx, pf.sy);
       ctx.translate(0, -45);
       flash = f.hit > 0.6;
-      drawFoe(S.kind, f);
+      if (S.shadow && !flash) drawShadow(f);
+      else drawFoe(S.kind, f);
       flash = false;
       ctx.restore();
+    }
+
+    if (S.ally > 0) { // 날아가는 내 편 그림자
+      const x = h.x - 30 + (f.x - h.x + 30) * S.ally * S.ally;
+      const y = h.y - 30 - Math.sin(S.ally * Math.PI) * 46;
+      ctx.save();
+      ctx.shadowColor = '#b79cff';
+      ctx.shadowBlur = 14;
+      circ(x, y, 15, '#120a26');
+      poly([x - 13, y + 4, x - 34, y + 12, x - 8, y + 14], '#120a26');
+      ctx.restore();
+      circ(x + 2, y - 3, 2.6, '#f3ecff');
+      circ(x + 9, y - 3, 2.6, '#f3ecff');
     }
 
     for (const p of S.parts) {
@@ -1466,8 +1505,9 @@ export function createStage(canvas) {
   // ---- 전투 규칙(battle.js)이 부르는 동작 ----
   return {
     // 새 적 등장
-    setFoe(kind) {
+    setFoe(kind, shadow = false) {
       S.kind = kind;
+      S.shadow = shadow;
       Object.assign(S.foe, { lunge: 0, hit: 0, dead: 0, gone: false, spawn: 1, spec: 0, flag: false });
     },
     // 주인공의 모습을 바꿉니다 (js/heroes.js 의 id)
@@ -1494,6 +1534,22 @@ export function createStage(canvas) {
         if (tag) num(S.foe.x, S.foe.y - 86, tag, '#ff9db0', 15);
       });
       after(0.6, done);
+    },
+    // 실험: 내 편 그림자가 주인공 뒤에서 날아가 적을 칩니다.
+    shadowAttack(text, done) {
+      S.ally = 0.001;
+      after(0.45, () => {
+        S.foe.hit = 1;
+        S.shake = 10;
+        slash(S.foe.x, S.foe.y, '#b79cff', true);
+        ring(S.foe.x, S.foe.y, '#b79cff');
+        burst(S.foe.x, S.foe.y, '#b79cff', 24);
+        num(S.foe.x, S.foe.y - 56, text, '#d9c8ff', 34);
+      });
+      after(0.8, done);
+    },
+    wait(sec, done) {
+      after(sec, done);
     },
     // 오답: 공격이 빗나감
     heroMiss(text, done) {

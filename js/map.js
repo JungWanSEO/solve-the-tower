@@ -4,13 +4,13 @@
 import { CONFIG } from './config.js';
 import { t } from './i18n.js';
 import { available, nodeOf } from './run.js';
+import { typeLabel } from './questions.js';
 import { $ } from './ui.js';
 
 const ROW = 78;   // 한 층의 높이(px)
 const GATE = 64;  // 맨 아래 입구가 차지하는 높이(px)
 const MOVE = 340; // 말이 움직이는 시간(ms)
 const SVG = 'http://www.w3.org/2000/svg';
-const LEGEND = ['battle', 'elite', 'event', 'treasure', 'shop', 'rest', 'midboss', 'boss'];
 const BIG = ['midboss', 'boss'];
 
 // 칸 그림 (24×24, 선으로만 그린 자체 제작 아이콘)
@@ -23,6 +23,7 @@ const ICONS = {
   rest: '<path d="M12 3c1 3 4 4.5 4 8a4 4 0 01-8 0c0-1.5.6-2.5 1.5-3.5.3 1.2 1 1.8 1.6 2C11 7.5 10.8 5 12 3z"/><path d="M5 20l14-3M5 17l14 3"/>',
   midboss: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9.5 11h.01M14.5 11h.01M9.5 15c1.5-1 3.5-1 5 0"/>',
   boss: '<path d="M4 8l4 4 4-7 4 7 4-4-1.5 10h-13z"/><path d="M6.5 21h11"/>',
+  shadow: '<path d="M12 3c-4.4 0-7 3.2-7 7.4V20l2.4-1.8L9.7 20l2.3-1.8 2.3 1.8 2.3-1.8L19 20v-9.6C19 6.2 16.4 3 12 3z"/><path d="M9.5 10.5h.01M14.5 10.5h.01"/>',
   gate: '<path d="M5 21V11a7 7 0 0114 0v10"/><path d="M3 21h18M12 8v13"/>',
 };
 const icon = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
@@ -127,9 +128,12 @@ export function createMap({ getRun, onPick, getWins = () => 0 }) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `node type-${n.type}`;
-      btn.innerHTML = `${icon(n.type)}<small></small>`;
-      btn.lastChild.textContent = t(`node.${n.type}`);
-      btn.setAttribute('aria-label', `${n.floor + 1}F ${t(`node.${n.type}`)}`);
+      // 실험: 그림자가 들어온 칸은 유형 이름을 보여 줍니다.
+      const name = n.shadow ? t('shadow.name', { type: typeLabel(n.shadow) }) : t(`node.${n.type}`);
+      if (n.shadow) btn.classList.add('is-shadow');
+      btn.innerHTML = `${icon(n.shadow ? 'shadow' : n.type)}<small></small>`;
+      btn.lastChild.textContent = name;
+      btn.setAttribute('aria-label', `${n.floor + 1}F ${name}`);
       btn.style.left = `${x(n)}%`;
       btn.style.top = `${y(n)}px`;
       if (visited.has(n.id)) btn.classList.add('done');
@@ -163,7 +167,7 @@ export function createMap({ getRun, onPick, getWins = () => 0 }) {
     // 칸 종류 설명
     const legend = $('mapLegend');
     legend.innerHTML = '';
-    for (const type of LEGEND) {
+    for (const type of ['battle', 'shadow', 'rest', 'shop', 'midboss', 'boss']) { // 실험판의 지도에 나오는 칸만
       const row = document.createElement('div');
       const mark = document.createElement('span');
       mark.className = `dot type-${type}`;
