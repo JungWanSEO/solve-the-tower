@@ -16,9 +16,35 @@ const SOUNDS = {
   ult: [[440, 0, 0.08, 'square'], [660, 0.07, 0.08, 'square'], [880, 0.14, 0.08, 'square'], [1320, 0.21, 0.25, 'square']],
   win: [[523, 0, 0.12, 'triangle'], [659, 0.11, 0.12, 'triangle'], [784, 0.22, 0.12, 'triangle'], [1047, 0.33, 0.3, 'triangle']],
   lose: [[392, 0, 0.2, 'triangle'], [330, 0.2, 0.2, 'triangle'], [262, 0.4, 0.45, 'triangle']],
+  // 0.5.2 에서 더한 소리: 상황마다 다른 소리가 나게 (전에는 얻는 것이 모두 정답 소리였습니다)
+  coin: [[1319, 0, 0.05, 'square'], [1760, 0.05, 0.13, 'square']],                                                     // 골드를 얻거나 물건을 살 때
+  relic: [[784, 0, 0.09, 'triangle'], [988, 0.07, 0.09, 'triangle'], [1175, 0.14, 0.09, 'triangle'], [1568, 0.21, 0.28, 'triangle']], // 유물·열쇠를 얻을 때
+  heal: [[523, 0, 0.14, 'sine'], [659, 0.11, 0.14, 'sine'], [784, 0.22, 0.26, 'sine']],                                // 체력을 회복할 때
+  weak: [[330, 0, 0.09, 'square', 110], [880, 0.03, 0.16, 'triangle', 1480]],                                          // 약점을 찔렀을 때 (보통 타격보다 날카롭게)
+  charge: [[659, 0, 0.07, 'triangle'], [880, 0.06, 0.07, 'triangle'], [1319, 0.12, 0.22, 'triangle']],                 // 필살기 게이지가 다 찼을 때
+  fold: [[440, 0, 0.04, 'triangle', 560]],                                                                             // 목록을 접고 펼 때
   clear: [[523, 0, 0.14, 'triangle'], [659, 0.13, 0.14, 'triangle'], [784, 0.26, 0.14, 'triangle'], [1047, 0.39, 0.14, 'triangle'], [784, 0.52, 0.1, 'triangle'], [1047, 0.62, 0.5, 'triangle']],
 };
 const VOLUME = 0.17; // 설정의 효과음 음량 100% 일 때의 크기 (기본 70% 에서 0.12)
+
+// ---- 소리가 나가는 길 ----
+// 소리는 스피커로 바로 가지 않고, 높은 소리를 조금 깎는 거르개를 지납니다.
+//   효과음 → 5.2kHz 위를 깎음 → 스피커        음악 → 3.4kHz 위를 깎음 → 스피커
+// 네모파·톱니파의 날카로운 높은 소리를 깎아, 폰 스피커에서 귀가 덜 따갑게 하려는 것입니다.
+// (소리를 누르는 장치(compressor)는 넣지 않았습니다. 재 보니 보스 음악에 효과음이 겹쳐도 최고치가 0.25 라 찢어질 일이 없었고,
+//  넣으면 전체 음량이 커져 설정의 음량 기준이 달라졌습니다)
+let buses = null;
+function out(kind) {
+  if (!buses) {
+    try {
+      const lane = (cut) => { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; f.Q.value = 0.4; f.connect(ctx.destination); return f; };
+      buses = { sfx: lane(5200), music: lane(3400) };
+    } catch (e) {
+      buses = { sfx: ctx.destination, music: ctx.destination }; // 거르개를 만들 수 없는 환경에서는 전처럼 바로 냅니다
+    }
+  }
+  return buses[kind];
+}
 
 // value: 음량 0 ~ 1 (true 는 1, false 는 0 으로 봅니다)
 export function setSound(value) {
@@ -60,7 +86,7 @@ export function play(name) {
       gain.gain.setValueAtTime(0.0001, now + at);
       gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, VOLUME * level), now + at + 0.01);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + at + len);
-      osc.connect(gain).connect(ctx.destination);
+      osc.connect(gain).connect(out('sfx'));
       osc.start(now + at);
       osc.stop(now + at + len + 0.02);
     }
@@ -107,7 +133,7 @@ function tone(freq, at, len, wave, volume) {
   gain.gain.setValueAtTime(0.0001, at);
   gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, volume * musicLevel), at + 0.02);
   gain.gain.exponentialRampToValueAtTime(0.0001, at + len);
-  osc.connect(gain).connect(ctx.destination);
+  osc.connect(gain).connect(out('music'));
   osc.start(at);
   osc.stop(at + len + 0.03);
 }
@@ -122,7 +148,7 @@ function drum(at, deep) {
   osc.frequency.exponentialRampToValueAtTime(deep ? 38 : 48, at + len);
   gain.gain.setValueAtTime(Math.max(0.0002, MUSIC_VOLUME * (deep ? 2.6 : 1.5) * musicLevel), at);
   gain.gain.exponentialRampToValueAtTime(0.0001, at + len);
-  osc.connect(gain).connect(ctx.destination);
+  osc.connect(gain).connect(out('music'));
   osc.start(at);
   osc.stop(at + len + 0.03);
 }

@@ -10,6 +10,7 @@ import { $, twoLineButton, toast, fillRelicText } from './ui.js';
 import { play } from './sound.js';
 import { scene, hasScene, icon, heroPortrait, currentHeroLook } from './art.js';
 import { HERO_IDS, unlockedHeroes, heroVars, ultVars } from './heroes.js';
+import { reportButton } from './report.js';
 
 // 화면 제목으로 위쪽 장면 그림을 고릅니다. (? 칸은 mystery.<사건>.title 의 사건 이름이 곧 그림 이름)
 const ART = { 'bless.title': 'bless', 'ev.rewardTitle': 'reward', 'ev.shopTitle': 'shop', 'ev.restTitle': 'rest', 'ev.treasureTitle': 'treasure', 'relic.chooseTitle': 'treasure', 'hero.gainedTitle': 'clear', 'ev.overTitle': 'over', 'ev.clearTitle': 'clear' };
@@ -29,7 +30,7 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
   }
 
   // 무엇을 얻었는지 잠깐 알려 줍니다. 예: "단단한 줄자 · 기본 공격 피해 +1"
-  const gained = (key, ico) => toast(`${t(`${key}.name`)} · ${t(`${key}.desc`)}`, icon(ico));
+  const gained = (key, ico) => toast(`${t(`${key}.name`)}: ${t(`${key}.desc`)}`, icon(ico));
 
   // ---- 유물 ----
   const relicName = (id) => t(`relic.${id}.name`);
@@ -67,7 +68,7 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
   function takeKey(kind) {
     const run = getRun();
     run.keys = { ...(run.keys || {}), [kind]: true };
-    play('right');
+    play('relic');
     toast(t('key.gotOne', { name: t(`key.${kind}.name`) }), icon('key'));
     persist();
   }
@@ -92,7 +93,7 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
         option(relicName(offer), relicText(offer), false, () => {
           takeRelic(offer);
           result = offer;
-          play('right');
+          play('relic');
           persist();
           redraw();
         }, `r-${offer}`, t(`relic.rarity.${RELICS[offer].rarity}`));
@@ -222,13 +223,20 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
       for (const line of steps) { const li = document.createElement('li'); li.textContent = line; list.appendChild(li); }
       text.appendChild(list);
     }
+    // 풀이 아래의 "이 문제 이상해요"
+    const slot = $('evReportSlot');
+    if (slot.dataset.for !== state.id) {
+      slot.dataset.for = state.id;
+      slot.textContent = '';
+      slot.appendChild(reportButton(() => ({ q: state.q, picked: state.picked })));
+    }
   }
 
   // 문제 하나를 풀고 결과를 보여주는 화면.
   // onResult(ok, q) 는 보상을 한 번 적용하고, "결과 문장을 만드는 함수"를 돌려줍니다.
   // after(): 답을 고른 뒤 화면 아래에 더 그릴 것 (예: 얻은 유물 카드)
   function quizScreen({ titleKey, intro, question, onResult, done, tipKind = '', after = null }) {
-    const state = { q: question, picked: -1, result: null };
+    const state = { q: question, picked: -1, result: null, id: String(Math.random()) };
     open(() => {
       base(titleKey, state.picked < 0 ? intro() : state.result().trim()); // 풀이는 아래의 풀이 카드에 따로 나옵니다
       if (tipKind && state.picked < 0) showTip(tipKind);
@@ -353,7 +361,7 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
           option(relicName(id), relicText(id), false, () => {
             takeRelic(id);
             taken = id;
-            play('right');
+            play('relic');
             persist();
             redraw();
           }, `r-${id}`, t(`relic.rarity.${RELICS[id].rarity}`));
@@ -387,8 +395,8 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
             if (run.gold < price) return;
             run.gold -= price;
             takeRelic(id);
-            play('right');
-            toast(`${relicName(id)} · ${t('relic.got')}`, icon(`r-${id}`));
+            play('relic');
+            toast(`${relicName(id)}: ${t('relic.got')}`, icon(`r-${id}`));
             persist();
             redraw();
           }, `r-${id}`, `${price}G`);
@@ -399,7 +407,7 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
             if (run.gold < price) return;
             run.gold -= price;
             UPGRADES[id](run);
-            play('right');
+            play('coin');
             gained(`up.${id}`, id);
             redraw();
           }, id, `${price}G`);
@@ -438,6 +446,7 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
         showTip('rest');
         option(t('ev.restSleep'), t('ev.restSleepSub', { n: heal }), false, () => {
           run.hp = Math.min(run.maxHp, run.hp + heal);
+          play('heal');
           slept = true;
           node.used = true;
           persist();
@@ -701,7 +710,7 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
               if (run.gold < M.peddler) return;
               run.gold -= M.peddler;
               takeRelic(id);
-              play('right');
+              play('relic');
               settle(() => t('mystery.peddler.ok', { n: M.peddler }), id);
             }, `r-${id}`, `${M.peddler}G`);
             markPick(id);
@@ -723,7 +732,7 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
               const got = left[Math.floor(Math.random() * left.length)];
               loseRelic(run, id);
               takeRelic(got);
-              play('right');
+              play('relic');
               settle(() => t('mystery.locker.ok', { old: relicName(id) }), got);
             }, `r-${id}`, t(`relic.rarity.${RELICS[id].rarity}`));
             markPick(id);
@@ -740,12 +749,14 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
           option(t('mystery.bench.heal'), t('mystery.bench.healSub', { n: M.benchHeal }), false, () => {
             const before = run.hp;
             run.hp = Math.min(run.maxHp, run.hp + M.benchHeal);
+            play('heal');
             const n = run.hp - before;
             settle(() => t('mystery.bench.healOk', { n }));
           }, 'heal');
           option(t('mystery.bench.max'), t('mystery.bench.maxSub', { n: M.benchMax }), false, () => {
             run.maxHp += M.benchMax;
             run.hp += M.benchMax;
+            play('heal');
             settle(() => t('mystery.bench.maxOk', { n: M.benchMax }));
           }, 'maxhp');
         });
@@ -776,6 +787,7 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
         run.weakNote = M.weakNote; // 다음 전투에서 씁니다 (js/battle.js)
         n = M.weakNote;
       }
+      if (typeof node.mysteryN !== 'number') play({ spring: 'heal', purse: 'coin', fog: 'hurt', thief: 'hurt', note: 'right', weaknote: 'right' }[kind] || 'tap'); // 처음 일어날 때만 소리
       node.mysteryN = n;
       persist();
       open(() => {
@@ -801,7 +813,9 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
       };
       const ICONS = { maxHp: 'maxhp', frail: 'weak', gold: 'coin', hints: 'hint', maxHpSmall: 'maxhp', basic: 'basic', skill: 'skill' };
       const early = !last.clear && last.floor <= B.early;
-      const pool = ['gold', 'hints', 'maxHpSmall', 'basic', 'skill'].sort(() => Math.random() - 0.5).slice(0, 3);
+      const deck = ['gold', 'hints', 'maxHpSmall', 'basic', 'skill'];
+      const pool = [];
+      while (pool.length < 3) pool.push(deck.splice(Math.floor(Math.random() * deck.length), 1)[0]); // 고르게 셋을 뽑습니다
       const picks = early ? ['maxHp', 'frail'] : pool;
       open(() => {
         const cheer = run.cheer ? `\n\n${t('cheer.text', { n: run.cheer, hp: CONFIG.cheer.hp * run.cheer, pct: Math.round(CONFIG.cheer.guard * run.cheer * 100) })}` : '';
@@ -809,7 +823,7 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
         picks.forEach((id) => {
           option(t(`bless.${id}`, B), t(`bless.${id}Sub`, B), false, () => {
             gifts[id]();
-            toast(`${t(`bless.${id}`, B)} · ${t(`bless.${id}Sub`, B)}`, icon(ICONS[id]));
+            toast(`${t(`bless.${id}`, B)}: ${t(`bless.${id}Sub`, B)}`, icon(ICONS[id]));
             draw = null;
             done();
           }, ICONS[id]);

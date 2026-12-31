@@ -8,7 +8,7 @@
   "types": {
     "gcdlcm": {
       "ja": "最大公約数・最小公倍数",
-      "ko": "최대공약수·최소공배수",
+      "ko": "최대공약수와 최소공배수",
       "en": "GCD and LCM"
     },
     "euclid": {
@@ -33,7 +33,7 @@
     },
     "divis": {
       "ja": "素因数分解・倍数の判定・有限小数",
-      "ko": "소인수분해·배수의 판정·유한소수",
+      "ko": "소인수분해, 배수의 판정, 유한소수",
       "en": "Prime factors, divisibility, terminating decimals"
     },
     "coord": {

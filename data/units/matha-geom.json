@@ -13,12 +13,12 @@
     },
     "centers": {
       "ja": "三角形の重心・内心・外心",
-      "ko": "삼각형의 무게중심·내심·외심",
+      "ko": "삼각형의 무게중심, 내심, 외심",
       "en": "Centroid, incenter, circumcenter"
     },
     "circle": {
       "ja": "円周角・円に内接する四角形",
-      "ko": "원주각·원에 내접하는 사각형",
+      "ko": "원주각, 원에 내접하는 사각형",
       "en": "Inscribed angles and cyclic quadrilaterals"
     },
     "power": {
@@ -48,7 +48,7 @@
     },
     "sides": {
       "ja": "辺と角の大小・多面体",
-      "ko": "변과 각의 크기·다면체",
+      "ko": "변과 각의 크기, 다면체",
       "en": "Sides, angles and polyhedra"
     }
   },

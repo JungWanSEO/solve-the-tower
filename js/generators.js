@@ -6,6 +6,12 @@
 // 정답과 오답은 실제 값으로 비교해서, 모양만 다르고 값이 같은 보기가 생기지 않게 합니다.
 
 const rand = (n) => Math.floor(Math.random() * n);
+// 순서를 고르게 섞습니다 (Fisher–Yates). sort(() => Math.random() - 0.5) 는 실행 환경마다 결과가 다르고 한쪽으로 치우칩니다.
+function shuffled(arr) {
+  const out = [...arr];
+  for (let i = out.length - 1; i > 0; i--) { const j = rand(i + 1); [out[i], out[j]] = [out[j], out[i]]; }
+  return out;
+}
 const pickOne = (arr) => arr[rand(arr.length)];
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
@@ -207,7 +213,7 @@ export const GENERATORS = {
     const rest = [30, 45, 60, 90, 120, 135, 150].filter((x) => x !== A);
     // 60° 와 120° 를 헷갈리는 것이 가장 흔한 실수라서 먼저 넣습니다.
     const first = A === 60 ? [120] : A === 120 ? [60] : [];
-    const others = rest.filter((x) => !first.includes(x)).sort(() => Math.random() - 0.5);
+    const others = shuffled(rest.filter((x) => !first.includes(x)));
     return item({ a, b, c }, deg(A), [...first, ...others].map(deg));
   },
 
@@ -230,7 +236,6 @@ export const GENERATORS = {
 
 const nonzero = (from, to) => pickOne(range(from, to).filter((n) => n !== 0));
 const numStr = (n) => String(n).replace('-', MINUS);
-const shuffled = (arr) => [...arr].sort(() => Math.random() - 0.5);
 const int = (n) => ({ s: numStr(n), v: n });
 const dec = (v) => ({ s: numStr(Number.isInteger(v) ? v : Math.round(v * 10) / 10), v });
 

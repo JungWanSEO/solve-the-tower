@@ -33,17 +33,17 @@
     },
     "proposition": {
       "ja": "命題(逆・裏・対偶)",
-      "ko": "명제 (역·이·대우)",
+      "ko": "명제 (역, 이, 대우)",
       "en": "Propositions (converse, inverse, contrapositive)"
     },
     "condition": {
       "ja": "必要条件・十分条件",
-      "ko": "필요조건·충분조건",
+      "ko": "필요조건과 충분조건",
       "en": "Necessary and sufficient conditions"
     },
     "absolute": {
       "ja": "絶対値を含む方程式・不等式",
-      "ko": "절댓값이 있는 방정식·부등식",
+      "ko": "절댓값이 있는 방정식과 부등식",
       "en": "Absolute value equations and inequalities"
     },
     "symmetric": {
@@ -58,7 +58,7 @@
     },
     "real": {
       "ja": "実数(循環小数・絶対値)",
-      "ko": "실수 (순환소수·절댓값)",
+      "ko": "실수 (순환소수, 절댓값)",
       "en": "Real numbers (repeating decimals, absolute value)"
     }
   },
@@ -91,7 +91,7 @@
     {
       "name": {
         "ja": "不等式・集合と命題",
-        "ko": "부등식·집합과 명제",
+        "ko": "부등식, 집합과 명제",
         "en": "Inequalities, sets and logic"
       },
       "types": [

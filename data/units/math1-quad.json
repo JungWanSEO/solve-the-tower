@@ -18,7 +18,7 @@
     },
     "maxmin": {
       "ja": "最大・最小",
-      "ko": "최대·최소",
+      "ko": "최대와 최소",
       "en": "Maximum and minimum"
     },
     "quadeq": {
@@ -53,7 +53,7 @@
     },
     "application": {
       "ja": "二次関数・不等式の応用",
-      "ko": "이차함수·부등식의 응용",
+      "ko": "이차함수와 부등식의 응용",
       "en": "Applications"
     }
   },
@@ -312,7 +312,7 @@
       },
       "explain": {
         "ja": "x = {s} と x = {t} を代入して両端の y を求める\n1次関数は範囲の端で最大・最小になる\n小さい方から大きい方まで: {answer}",
-        "ko": "x = {s} 와 x = {t} 를 대입해 양 끝의 y를 구합니다\n일차함수는 범위의 끝에서 최대·최소가 됩니다\n작은 쪽부터 큰 쪽까지: {answer}",
+        "ko": "x = {s} 와 x = {t} 를 대입해 양 끝의 y를 구합니다\n일차함수는 범위의 끝에서 최대와 최소가 됩니다\n작은 쪽부터 큰 쪽까지: {answer}",
         "en": "Substitute x = {s} and x = {t} to get y at both ends\nA linear function takes its extreme values at the ends\nFrom the smaller to the larger: {answer}"
       }
     },
