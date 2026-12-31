@@ -1,5 +1,32 @@
 [
   {
+    "version": "0.5.2",
+    "date": "2026-12-31",
+    "items": {
+      "ja": [
+        "問題がおかしいと思ったら、解説の下のボタンで内容をコピーして知らせられます",
+        "ゴールドやレリックを手に入れたとき、弱点を突いたときなどに、新しい効果音が鳴ります",
+        "練習の塔をクリアしたあとの塔が、ふつうの難しさから始まります。挑戦5と6も少し楽になりました",
+        "画面の文を読みやすく直しました",
+        "二項定理の解説などのまちがいを直しました"
+      ],
+      "ko": [
+        "문제가 이상하면 풀이 아래의 버튼으로 내용을 복사해 알려 줄 수 있습니다",
+        "골드나 유물을 얻을 때, 약점을 찔렀을 때 새 효과음이 납니다",
+        "연습 탑을 깬 다음 탑이 보통 난이도로 시작합니다. 도전 5단계와 6단계도 조금 쉬워졌습니다",
+        "화면의 글을 읽기 편하게 다듬었습니다",
+        "이항정리 풀이처럼 잘못 나오던 글을 고쳤습니다"
+      ],
+      "en": [
+        "If a problem looks wrong, a button under the explanation copies its details so you can report it",
+        "New sounds play when you get gold or relics and when you hit a weak point",
+        "After the practice tower, the next tower starts at normal difficulty. Challenges 5 and 6 are a little easier too",
+        "The text on screen is easier to read",
+        "Fixed mistakes in some text, such as the binomial theorem explanation"
+      ]
+    }
+  },
+  {
     "version": "0.5.1",
     "date": "2026-11-29",
     "items": {
