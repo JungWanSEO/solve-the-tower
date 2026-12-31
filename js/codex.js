@@ -106,7 +106,7 @@ export function createCodex({ data, monsters, portrait = () => '' }) {
         head.setAttribute('aria-expanded', String(isOpen));
         const caret = document.createElement('i');
         const name = document.createElement('b');
-        name.textContent = `${pick(subject.names)} · ${pick(unit.names)}`;
+        name.textContent = `${pick(subject.names)} ${pick(unit.names)}`;
         const num = document.createElement('small');
         num.textContent = t('codex.unitDone', { done, total: keys.length });
         const bar = document.createElement('span');

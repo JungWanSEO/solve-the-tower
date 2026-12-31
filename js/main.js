@@ -146,7 +146,7 @@ async function boot() {
     const run = getRun();
     // 위쪽 줄: 큰 글씨는 지금 몇 층인지, 작은 글씨는 이번 판의 범위
     const spot = run.nodes.find((n) => n.id === (run.pending ?? run.at));
-    $('subjectName').textContent = `${subjectNames(run.scope).join(' · ')} · ${t('ui.scopeCount', { n: run.scope.length, total: allTypeKeys().length })}`;
+    $('subjectName').textContent = `${subjectNames(run.scope).join(', ')} ${t('ui.scopeCount', { n: run.scope.length, total: allTypeKeys().length })}`;
     const where = spot ? t('ui.where', { n: spot.floor + 1, total: run.floors }) : t('ui.whereStart', { total: run.floors });
     // 긴 탑에서는 막과 층을 짧게 함께 적습니다. (좁은 화면에서 잘리지 않도록)
     $('unitName').textContent = !run.acts ? where : spot ? t('ui.actWhere', { a: run.act + 1, at: run.acts.length, n: spot.floor + 1, total: run.floors }) : t('ui.actStart', { a: run.act + 1, at: run.acts.length });
@@ -175,7 +175,7 @@ async function boot() {
     }
     if ((run.allies || []).length) { // 실험: 내 편 그림자
       chips.push(['ally', '', `×${run.allies.length}`]);
-      info.ally = [t('shadow.allies'), `${run.allies.map((key) => `· ${typeLabel(key)}`).join('\n')}\n\n${t('shadow.alliesText', { n: CONFIG.shadow.help })}`];
+      info.ally = [t('shadow.allies'), `${run.allies.map((key) => typeLabel(key)).join('\n')}\n\n${t('shadow.alliesText', { n: CONFIG.shadow.help })}`];
     }
     if (run.frail > 0) {
       chips.push(['tag frail', '', t('bless.frailLeft', { n: run.frail })]);
@@ -252,7 +252,7 @@ async function boot() {
       if (id === 'chainbelt') return t('relic.state.left', { n: Math.max(0, state.chainLeft) });
       return '';
     };
-    $('bagTitle').textContent = `${t('relic.bagTitle')} · ${t('relic.count', { n: relics.length })}`;
+    $('bagTitle').textContent = `${t('relic.bagTitle')} (${t('relic.count', { n: relics.length })})`;
     $('bagClose').textContent = t('relic.close');
     const list = $('bagList');
     list.innerHTML = '';
@@ -307,7 +307,7 @@ async function boot() {
             : id === 'dogear' ? t('relic.fx.keep')
             : id === 'ribbon' ? t(vars.used ? 'relic.fx.shieldUsed' : 'relic.fx.shieldReady')
               : t('relic.fx.add', vars);
-    toast(`${t(`relic.${id}.name`)} · ${what}`, icon(`r-${id}`));
+    toast(`${t(`relic.${id}.name`)}: ${what}`, icon(`r-${id}`));
     const mark = document.querySelector(`.relic-strip [data-relic="${id}"]`);
     if (mark && !document.body.classList.contains('calm')) {
       mark.classList.remove('pop');
@@ -779,7 +779,7 @@ async function boot() {
       run.how = run.how || (run.clear ? 'clear' : 'fell'); // 앞서 만든 시험판의 기록
       const picks = run.picks.map((p) => `  ${p.floor + 1}층: ${p.offered ? `${typeLabel(p.offered)}의 그림자 → ${p.took ? '그림자' : '보통 전투'}` : '그림자 없음'} (체력 ${p.hp}/${p.max})`);
       if (run.facing) picks.push(`  ${run.facing.floor + 1}층: ${typeLabel(run.facing.offered)}의 그림자 → 고르기 전`);
-      return [`${i + 1}판: ${END[run.how](run)} · 내 편 ${run.allies} · ${run.minutes}분`, ...picks].join('\n');
+      return [`${i + 1}판: ${END[run.how](run)}, 내 편 ${run.allies}, ${run.minutes}분`, ...picks].join('\n');
     });
     ask({ title: '시험 기록', text: lines.join('\n\n') || '아직 끝낸 판이 없습니다.', buttons: [{ label: t('ui.ok'), kind: 'primary' }] });
   }

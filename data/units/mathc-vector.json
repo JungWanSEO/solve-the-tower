@@ -28,12 +28,12 @@
     },
     "vperp": {
       "ja": "垂直・平行の条件",
-      "ko": "수직·평행 조건",
+      "ko": "수직과 평행 조건",
       "en": "Perpendicular and parallel vectors"
     },
     "vdiv": {
       "ja": "内分点・外分点の位置ベクトル",
-      "ko": "내분점·외분점의 위치벡터",
+      "ko": "내분점과 외분점의 위치벡터",
       "en": "Position vectors of dividing points"
     },
     "vspace": {
@@ -106,7 +106,7 @@
       },
       "explain": {
         "ja": "実数倍も足し算・引き算も、x 成分どうし・y 成分どうしで計算する\nx 成分: {k} × ({a1}) + ({l}) × ({b1}) = {=k*a1+l*b1}\ny 成分: {k} × ({a2}) + ({l}) × ({b2}) = {=k*a2+l*b2} → {answer}",
-        "ko": "실수배도 덧셈·뺄셈도 x성분끼리, y성분끼리 계산합니다\nx성분: {k} × ({a1}) + ({l}) × ({b1}) = {=k*a1+l*b1}\ny성분: {k} × ({a2}) + ({l}) × ({b2}) = {=k*a2+l*b2} → {answer}",
+        "ko": "실수배도 덧셈이나 뺄셈도 x성분끼리, y성분끼리 계산합니다\nx성분: {k} × ({a1}) + ({l}) × ({b1}) = {=k*a1+l*b1}\ny성분: {k} × ({a2}) + ({l}) × ({b2}) = {=k*a2+l*b2} → {answer}",
         "en": "Scalar multiples, sums and differences are all done component by component\nx: {k} × ({a1}) + ({l}) × ({b1}) = {=k*a1+l*b1}\ny: {k} × ({a2}) + ({l}) × ({b2}) = {=k*a2+l*b2} → {answer}"
       }
     },
@@ -262,7 +262,7 @@
       },
       "explain": {
         "ja": "外分は、内分の公式の n を −n に置きかえる: OQ = (−n a + m b) ÷ (m − n)\n−{n}a + {m}b を m − n = {=m-n} で割る\n分母が負なら分子・分母に −1 を掛けて整理して OQ = {answer}",
-        "ko": "외분은 내분 공식의 n 을 −n 으로 바꿉니다: OQ = (−n a + m b) ÷ (m − n)\n−{n}a + {m}b 를 m − n = {=m-n} 으로 나눕니다\n분모가 음수이면 분자·분모에 −1 을 곱해 정리하면 OQ = {answer}",
+        "ko": "외분은 내분 공식의 n 을 −n 으로 바꿉니다: OQ = (−n a + m b) ÷ (m − n)\n−{n}a + {m}b 를 m − n = {=m-n} 으로 나눕니다\n분모가 음수이면 분자와 분모에 −1 을 곱해 정리하면 OQ = {answer}",
         "en": "For external division replace n by −n: OQ = (−n a + m b) ÷ (m − n)\nDivide −{n}a + {m}b by m − n = {=m-n}\nIf the denominator is negative, multiply top and bottom by −1: OQ = {answer}"
       }
     },

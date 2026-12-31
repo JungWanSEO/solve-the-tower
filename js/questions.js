@@ -125,7 +125,7 @@ export function actLabel(keys) {
   const list = keys.map((key) => types.get(key)).filter(Boolean);
   const inUnits = [...new Set(list.map((type) => type.unit))];
   if (inUnits.length === 1) return pick(inUnits[0].name);
-  return [...new Set(list.map((type) => pick(type.unit.subject.name)))].join(' · ');
+  return [...new Set(list.map((type) => pick(type.unit.subject.name)))].join(', ');
 }
 // 처음 하는 사람에게 골라 두는 범위: 목록의 첫 과목(数学I)만. 아직 배우지 않은 과목의 문제가 섞여 나오지 않게 합니다.
 export const starterKeys = () => { const first = catalog.subjects[0]; const keys = allTypeKeys().filter((key) => types.get(key)?.unit.subject === first); return keys.length ? keys : allTypeKeys(); };

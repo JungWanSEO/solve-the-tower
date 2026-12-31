@@ -16,7 +16,7 @@ export function createTitle({ getRun, getRecord = () => null, onContinue, onNew,
     const run = getRun();
     const going = hasProgress(run);
     const all = run.scope; // 실험판: 전체 범위가 아니라 시험에 쓰는 유형만 적습니다
-    $('titleUnit').textContent = t('title.sub', { subjects: subjectNames(all).join(' · '), n: all.length });
+    $('titleUnit').textContent = t('title.sub', { subjects: subjectNames(all).join(', '), n: all.length });
 
     // 탑 그림 (직접 그린 그림이 있으면 그것으로)
     const art = scene('title');
@@ -27,9 +27,9 @@ export function createTitle({ getRun, getRecord = () => null, onContinue, onNew,
     // 지금까지의 기록 한 줄 (한 번이라도 이긴 뒤에만 보입니다)
     const rec = getRecord();
     $('titleRecord').hidden = !rec || !rec.wins;
-    if (rec && rec.wins) $('titleRecord').textContent = t('title.record', { wins: rec.wins, clears: rec.clears }) + (rec.ascendMax ? ` · ${t('ascend.best', { n: rec.ascendMax })}` : '');
+    if (rec && rec.wins) $('titleRecord').textContent = t('title.record', { wins: rec.wins, clears: rec.clears }) + (rec.ascendMax ? `, ${t('ascend.best', { n: rec.ascendMax })}` : '');
     // 진보스를 이긴 사람: 기록 줄에 횟수가 붙고, 제목 글자가 금빛이 됩니다 (이긴 보람)
-    if (rec && rec.wins && rec.trueClears) $('titleRecord').textContent += ` · ★ ${t('key.record', { n: rec.trueClears })}`;
+    if (rec && rec.wins && rec.trueClears) $('titleRecord').textContent += `, ★ ${t('key.record', { n: rec.trueClears })}`;
     document.body.classList.toggle('crowned', Boolean(rec && rec.trueClears));
 
     const cont = $('titleContinue');
