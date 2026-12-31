@@ -18,7 +18,7 @@
     },
     "arrange": {
       "ja": "円順列・同じものを含む順列",
-      "ko": "원순열·같은 것이 있는 순열",
+      "ko": "원순열, 같은 것이 있는 순열",
       "en": "Circular and repeated arrangements"
     },
     "prob": {
@@ -38,22 +38,22 @@
     },
     "counting": {
       "ja": "数え上げ(約数・重複順列・最短経路)",
-      "ko": "세기 (약수·중복순열·최단 경로)",
+      "ko": "세기 (약수, 중복순열, 최단 경로)",
       "en": "Counting (divisors, repetition, shortest paths)"
     },
     "repeated": {
       "ja": "反復試行・和事象の確率",
-      "ko": "반복시행·합사건의 확률",
+      "ko": "반복시행과 합사건의 확률",
       "en": "Repeated trials and unions"
     },
     "grouping": {
       "ja": "組分け・条件のついた順列と組合せ",
-      "ko": "조 나누기·조건이 붙은 순열과 조합",
+      "ko": "조 나누기, 조건이 붙은 순열과 조합",
       "en": "Grouping and conditional arrangements"
     },
     "independent": {
       "ja": "独立な試行・乗法定理",
-      "ko": "독립시행·곱셈정리",
+      "ko": "독립시행과 곱셈정리",
       "en": "Independent trials and the multiplication rule"
     },
     "bayes": {

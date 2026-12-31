@@ -30,7 +30,7 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
   }
 
   // 무엇을 얻었는지 잠깐 알려 줍니다. 예: "단단한 줄자 · 기본 공격 피해 +1"
-  const gained = (key, ico) => toast(`${t(`${key}.name`)} · ${t(`${key}.desc`)}`, icon(ico));
+  const gained = (key, ico) => toast(`${t(`${key}.name`)}: ${t(`${key}.desc`)}`, icon(ico));
 
   // ---- 유물 ----
   const relicName = (id) => t(`relic.${id}.name`);
@@ -396,7 +396,7 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
             run.gold -= price;
             takeRelic(id);
             play('relic');
-            toast(`${relicName(id)} · ${t('relic.got')}`, icon(`r-${id}`));
+            toast(`${relicName(id)}: ${t('relic.got')}`, icon(`r-${id}`));
             persist();
             redraw();
           }, `r-${id}`, `${price}G`);
@@ -823,7 +823,7 @@ export function createEvents({ getRun, data, record, onChange, persist = () => {
         picks.forEach((id) => {
           option(t(`bless.${id}`, B), t(`bless.${id}Sub`, B), false, () => {
             gifts[id]();
-            toast(`${t(`bless.${id}`, B)} · ${t(`bless.${id}Sub`, B)}`, icon(ICONS[id]));
+            toast(`${t(`bless.${id}`, B)}: ${t(`bless.${id}Sub`, B)}`, icon(ICONS[id]));
             draw = null;
             done();
           }, ICONS[id]);

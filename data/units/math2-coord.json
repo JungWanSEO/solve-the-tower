@@ -13,7 +13,7 @@
     },
     "divide": {
       "ja": "内分点・外分点・重心",
-      "ko": "내분점·외분점·무게중심",
+      "ko": "내분점, 외분점, 무게중심",
       "en": "Dividing points and centroid"
     },
     "lineeq": {
@@ -23,7 +23,7 @@
     },
     "slope": {
       "ja": "2直線の平行・垂直",
-      "ko": "두 직선의 평행·수직",
+      "ko": "두 직선의 평행과 수직",
       "en": "Parallel and perpendicular lines"
     },
     "pdist": {

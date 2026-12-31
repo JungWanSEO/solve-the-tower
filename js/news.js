@@ -37,7 +37,7 @@ export function createNews({ data, persist }) {
         head.appendChild(tag);
       }
       const count = document.createElement('small');
-      count.textContent = `${entry.date ? `${entry.date} · ` : ''}${t('news.count', { n: lines.length })}`; // 날짜와 줄 수는 오른쪽에 작게
+      count.textContent = `${entry.date ? `${entry.date}, ` : ''}${t('news.count', { n: lines.length })}`; // 날짜와 줄 수는 오른쪽에 작게
       head.append(count, document.createElement('i'));
       const ul = document.createElement('ul');
       ul.hidden = !isOpen;

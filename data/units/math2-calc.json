@@ -28,12 +28,12 @@
     },
     "interval": {
       "ja": "最大値・最小値",
-      "ko": "최댓값·최솟값",
+      "ko": "최댓값과 최솟값",
       "en": "Maximum and minimum"
     },
     "integral": {
       "ja": "不定積分・定積分",
-      "ko": "부정적분·정적분",
+      "ko": "부정적분과 정적분",
       "en": "Integrals"
     },
     "area": {

@@ -21,9 +21,9 @@ export function reportText(q, picked = -1) {
   const values = Object.entries(item).filter(([key, value]) => key !== 'wrong' && typeof value !== 'object').map(([key, value]) => `${key}=${value}`).join(', ');
   return [
     `[Solve the Tower ${version}] ${t('report.title')} (${lang})`,
-    `${t('report.type')}: ${q.type} · ${typeLabel(q.type)} · ${q.raw.tpl.id || ''} · ${t('ui.level', { n: q.level, type: '' }).replace(/[\s·]+$/, '')}`,
+    `${t('report.type')}: ${q.type} / ${typeLabel(q.type)} / ${q.raw.tpl.id || ''} / ${t('ui.level', { n: q.level, type: '' }).replace(/[\s　:]+$/, '')}`,
     `${t('report.question')}: ${questionText(q.raw)}`,
-    `${t('report.options')}: ${q.options.map((text, i) => `${i === q.correct ? '○' : '·'}${i === picked ? '▶' : ''} ${optionText(text)}`).join(' / ')}`,
+    `${t('report.options')}: ${q.options.map((text, i) => `${i === q.correct ? '○' : '-'}${i === picked ? '▶' : ''} ${optionText(text)}`).join(' / ')}`,
     `${t('report.explain')}: ${explainSteps(q.raw).join(' → ')}`,
     `${t('report.values')}: ${values}`,
   ].join('\n');

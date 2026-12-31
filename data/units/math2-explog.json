@@ -2,7 +2,7 @@
   "id": "math2-explog",
   "name": {
     "ja": "指数関数・対数関数",
-    "ko": "지수함수·로그함수",
+    "ko": "지수함수와 로그함수",
     "en": "Exponential and logarithmic functions"
   },
   "types": {
@@ -18,7 +18,7 @@
     },
     "expeq": {
       "ja": "指数方程式・不等式",
-      "ko": "지수방정식·부등식",
+      "ko": "지수방정식과 부등식",
       "en": "Exponential equations and inequalities"
     },
     "logval": {
@@ -33,7 +33,7 @@
     },
     "logeq": {
       "ja": "対数方程式・不等式",
-      "ko": "로그방정식·부등식",
+      "ko": "로그방정식과 부등식",
       "en": "Logarithmic equations and inequalities"
     },
     "digits": {

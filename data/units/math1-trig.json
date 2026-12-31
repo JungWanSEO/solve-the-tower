@@ -73,7 +73,7 @@
     },
     "convert": {
       "ja": "90° − θ・180° − θ の三角比",
-      "ko": "90° − θ·180° − θ의 삼각비",
+      "ko": "90° − θ와 180° − θ의 삼각비",
       "en": "Ratios of 90° − θ and 180° − θ"
     },
     "trigeq": {
@@ -148,7 +148,7 @@
       },
       "explain": {
         "ja": "30°・45°・60° は三角定規の直角三角形で考える(辺の比 1 : 2 : √3 と 1 : 1 : √2)\nsin = 対辺/斜辺、cos = 隣辺/斜辺、tan = 対辺/隣辺\n{fn} {deg}° = {answer}",
-        "ko": "30°·45°·60°는 삼각자 모양의 직각삼각형으로 생각합니다 (변의 비 1 : 2 : √3 과 1 : 1 : √2)\nsin = 대변/빗변, cos = 이웃변/빗변, tan = 대변/이웃변\n{fn} {deg}° = {answer}",
+        "ko": "30°, 45°, 60°는 삼각자 모양의 직각삼각형으로 생각합니다 (변의 비 1 : 2 : √3 과 1 : 1 : √2)\nsin = 대변/빗변, cos = 이웃변/빗변, tan = 대변/이웃변\n{fn} {deg}° = {answer}",
         "en": "For 30°, 45°, 60° use the set-square triangles (sides 1 : 2 : √3 and 1 : 1 : √2)\nsin = opposite/hypotenuse, cos = adjacent/hypotenuse, tan = opposite/adjacent\n{fn} {deg}° = {answer}"
       },
       "items": [
