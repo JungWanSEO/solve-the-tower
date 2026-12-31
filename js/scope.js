@@ -46,7 +46,7 @@ export function createScope({ data, onStart, onBack }) {
         fold.setAttribute('aria-expanded', String(isOpen));
         const caret = document.createElement('i');
         const title = document.createElement('b');
-        title.textContent = `${pick(subject.names)} · ${pick(unit.names)}`;
+        title.textContent = `${pick(subject.names)} ${pick(unit.names)}`;
         const count = document.createElement('small');
         count.textContent = `${picked} / ${unitKeys.length}`;
         fold.append(caret, title, count);

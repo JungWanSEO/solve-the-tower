@@ -8,7 +8,7 @@
   "types": {
     "cube": {
       "ja": "3次式の展開・因数分解",
-      "ko": "삼차식의 전개·인수분해",
+      "ko": "삼차식의 전개와 인수분해",
       "en": "Cubic expansion and factoring"
     },
     "binom": {
@@ -33,7 +33,7 @@
     },
     "amgm": {
       "ja": "相加平均・相乗平均",
-      "ko": "산술평균·기하평균",
+      "ko": "산술평균과 기하평균",
       "en": "AM–GM inequality"
     }
   },
@@ -294,7 +294,7 @@
       },
       "explain": {
         "ja": "x > 0 なので、2つの項はどちらも正\n相加平均・相乗平均の関係: (2数の和) ≧ 2√(2数の積) → 2√{=nums(expr).reduce((p,q)=>p*q,1)}\n積は x が消えて定数になる。最小値は {answer}",
-        "ko": "x > 0 이므로 두 항은 모두 양수\n산술평균·기하평균의 관계: (두 수의 합) ≧ 2√(두 수의 곱) → 2√{=nums(expr).reduce((p,q)=>p*q,1)}\n곱은 x가 사라져 상수가 됩니다. 최솟값은 {answer}",
+        "ko": "x > 0 이므로 두 항은 모두 양수\n산술평균과 기하평균의 관계: (두 수의 합) ≧ 2√(두 수의 곱) → 2√{=nums(expr).reduce((p,q)=>p*q,1)}\n곱은 x가 사라져 상수가 됩니다. 최솟값은 {answer}",
         "en": "Since x > 0 both terms are positive\nAM–GM: (sum of two numbers) ≥ 2√(their product) → 2√{=nums(expr).reduce((p,q)=>p*q,1)}\nThe product is a constant because x cancels; the minimum is {answer}"
       }
     },
@@ -313,7 +313,7 @@
       },
       "explain": {
         "ja": "x > 0 なので、2つの項はどちらも正\n相加平均・相乗平均の関係: (2数の和) ≧ 2√(2数の積) → 2√{=nums(expr).reduce((p,q)=>p*q,1)}\n積は x が消えて定数になる。最小値は {answer}",
-        "ko": "x > 0 이므로 두 항은 모두 양수\n산술평균·기하평균의 관계: (두 수의 합) ≧ 2√(두 수의 곱) → 2√{=nums(expr).reduce((p,q)=>p*q,1)}\n곱은 x가 사라져 상수가 됩니다. 최솟값은 {answer}",
+        "ko": "x > 0 이므로 두 항은 모두 양수\n산술평균과 기하평균의 관계: (두 수의 합) ≧ 2√(두 수의 곱) → 2√{=nums(expr).reduce((p,q)=>p*q,1)}\n곱은 x가 사라져 상수가 됩니다. 최솟값은 {answer}",
         "en": "Since x > 0 both terms are positive\nAM–GM: (sum of two numbers) ≥ 2√(their product) → 2√{=nums(expr).reduce((p,q)=>p*q,1)}\nThe product is a constant because x cancels; the minimum is {answer}"
       }
     }

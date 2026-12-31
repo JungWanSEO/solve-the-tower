@@ -141,7 +141,7 @@ async function boot() {
     const run = getRun();
     // 위쪽 줄: 큰 글씨는 지금 몇 층인지, 작은 글씨는 이번 판의 범위
     const spot = run.nodes.find((n) => n.id === (run.pending ?? run.at));
-    $('subjectName').textContent = `${subjectNames(run.scope).join(' · ')} · ${t('ui.scopeCount', { n: run.scope.length, total: allTypeKeys().length })}`;
+    $('subjectName').textContent = `${subjectNames(run.scope).join(', ')} ${t('ui.scopeCount', { n: run.scope.length, total: allTypeKeys().length })}`;
     const where = spot ? t('ui.where', { n: spot.floor + 1, total: run.floors }) : t('ui.whereStart', { total: run.floors });
     // 긴 탑에서는 막과 층을 짧게 함께 적습니다. (좁은 화면에서 잘리지 않도록)
     $('unitName').textContent = !run.acts ? where : spot ? t('ui.actWhere', { a: run.act + 1, at: run.acts.length, n: spot.floor + 1, total: run.floors }) : t('ui.actStart', { a: run.act + 1, at: run.acts.length });
@@ -242,7 +242,7 @@ async function boot() {
       if (id === 'chainbelt') return t('relic.state.left', { n: Math.max(0, state.chainLeft) });
       return '';
     };
-    $('bagTitle').textContent = `${t('relic.bagTitle')} · ${t('relic.count', { n: relics.length })}`;
+    $('bagTitle').textContent = `${t('relic.bagTitle')} (${t('relic.count', { n: relics.length })})`;
     $('bagClose').textContent = t('relic.close');
     const list = $('bagList');
     list.innerHTML = '';
@@ -297,7 +297,7 @@ async function boot() {
             : id === 'dogear' ? t('relic.fx.keep')
             : id === 'ribbon' ? t(vars.used ? 'relic.fx.shieldUsed' : 'relic.fx.shieldReady')
               : t('relic.fx.add', vars);
-    toast(`${t(`relic.${id}.name`)} · ${what}`, icon(`r-${id}`));
+    toast(`${t(`relic.${id}.name`)}: ${what}`, icon(`r-${id}`));
     const mark = document.querySelector(`.relic-strip [data-relic="${id}"]`);
     if (mark && !document.body.classList.contains('calm')) {
       mark.classList.remove('pop');
